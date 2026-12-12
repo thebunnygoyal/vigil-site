@@ -360,7 +360,7 @@ const VIEWS = {
       </div>
       <section class="panel" style="margin-top:16px"><div class="panel-head"><h2>Autopsies as they land</h2><a href="/app/autopsies">The creator study</a></div><ol class="live-grades live-autopsies" id="live-autopsies" aria-live="polite"></ol></section>`;
     paintLive(false);
-    timer = setInterval(() => ($("#live-meta").textContent = live.last ? ` Updated ${ago(live.last)}, checks every 15 seconds` : ""), 1000);
+    timer = setInterval(() => ($("#live-meta").textContent = live.last ? ` Updated ${ago(live.last)}: this page polls every 15 seconds, the collector reads the tape every minute` : ""), 1000);
   },
 
   async overview() {
