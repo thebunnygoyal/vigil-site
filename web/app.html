@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard · Vigil</title>
+<meta name="description" content="The Vigil dashboard: live tags for new DEX tokens, their follow-ups, the scoreboard and every CoinMarketCap receipt.">
+<meta name="theme-color" content="#3861fb">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.dataset.theme = localStorage.getItem("dz.theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/app.css">
+</head>
+<body class="app">
+<aside class="side" id="side">
+  <a class="mark" href="/"><span data-mark></span>Vigil</a>
+  <a class="btn primary new" href="/app/check" data-nav>Tag a token</a>
+  <nav aria-label="Dashboard">
+    <a href="/app" data-nav data-view="overview"><span class="ic">◧</span>Overview</a>
+    <a href="/app/live" data-nav data-view="live"><span class="ic"></span>Live<span class="count new" id="n-live"></span></a>
+    <a href="/app/registry" data-nav data-view="registry"><span class="ic">≡</span>Registry<span class="count" id="n-registry"></span></a>
+    <a href="/app/scoreboard" data-nav data-view="scoreboard"><span class="ic">◔</span>Scoreboard</a>
+    <a href="/app/outcomes" data-nav data-view="outcomes"><span class="ic">✝</span>Outcomes<span class="count" id="n-outcomes"></span></a>
+    <a href="/app/autopsies" data-nav data-view="autopsies"><span class="ic"></span>Autopsies</a>
+    <a href="/app/market" data-nav data-view="market"><span class="ic"></span>Market</a>
+    <a href="/app/cmc" data-nav data-view="cmc"><span class="ic"></span>CoinMarketCap</a>
+    <a href="/app/receipts" data-nav data-view="receipts"><span class="ic">⧉</span>Receipts</a>
+    <a href="/app/status" data-nav data-view="status"><span class="ic">◉</span>Status</a>
+  </nav>
+  <nav aria-label="Yours">
+    <span class="nav-h">Yours</span>
+    <a href="/app/watchlist" data-nav data-view="watchlist"><span class="ic"></span>Watchlist<span class="count" id="n-watch"></span></a>
+    <a href="/docs" data-view="docs"><span class="ic"></span>Docs and API</a>
+  </nav>
+  <div class="side-foot">
+    <div class="health" id="health"><span class="live"></span><span>Checking collector…</span></div>
+    <div class="foot-row"><a href="/" class="small muted">Home page</a><button class="icon-btn theme-btn" id="theme" type="button" aria-label="Switch to dark theme"></button></div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="top">
+    <button class="icon-btn menu" id="menu" aria-label="Open menu" aria-controls="side" aria-expanded="false">Menu</button>
+    <h1 id="title">Overview</h1>
+    <form class="search" id="search" role="search"><label class="sr" for="q">Search tokens</label><input id="q" type="search" placeholder="Search symbol, name or address" autocomplete="off"><kbd aria-hidden="true">⌘K</kbd></form>
+  </header>
+  <main id="view" tabindex="-1"></main>
+</div>
+
+<dialog class="drawer" id="drawer" aria-label="Certificate">
+  <div class="drawer-head"><strong id="drawer-title">Certificate</strong><span class="drawer-acts"><span id="drawer-star"></span><a class="icon-btn" id="drawer-open" href="#">Open full page</a><button class="icon-btn" data-close>Close</button></span></div>
+  <div class="drawer-body" id="drawer-body"></div>
+</dialog>
+
+<dialog class="palette" id="palette" aria-label="Go to">
+  <div class="pal-in"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="9" cy="9" r="5.5"/><path d="M13.5 13.5L17 17"/></svg><input id="pal-q" type="text" placeholder="Jump to a token, a view or an action" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="true" aria-controls="pal-list" aria-autocomplete="list"><kbd>esc</kbd></div>
+  <ul id="pal-list" role="listbox"></ul>
+  <div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd> to move</span><span><kbd>↵</kbd> to open</span><span><kbd>/</kbd> or <kbd>⌘K</kbd> anywhere</span></div>
+</dialog>
+
+<script type="module" src="/assets/app.js"></script>
+</body>
+</html>

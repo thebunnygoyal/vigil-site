@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docs and API · Vigil</title>
+<meta name="description" content="How Vigil tags new DEX tokens, every rule it runs, how it grades itself, and a free read API for bots and dashboards.">
+<meta property="og:title" content="Vigil: docs and API">
+<meta property="og:description" content="Every rule, every outcome definition, and a free JSON API for new-token tags built on the CoinMarketCap DEX API.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.dataset.theme = localStorage.getItem("dz.theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/docs.css">
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="mark" href="/"><span data-mark></span>Vigil</a>
+  <div class="acts"><a class="btn" href="/app">Dashboard</a><a class="btn primary" href="/app/check">Tag a token</a></div>
+</div></header>
+
+<div class="wrap docs">
+  <nav class="toc" aria-label="On this page">
+    <span class="faint small">On this page</span>
+    <a href="#tags">What a tag means</a>
+    <a href="#pipeline">How a tag is made</a>
+    <a href="#rules">The rules</a>
+    <a href="#grading">How tags are graded</a>
+    <a href="#api">API</a>
+    <a href="#embeds">Embeds and feeds</a>
+    <a href="#limits">Limits</a>
+  </nav>
+
+  <main class="doc">
+    <header class="doc-head">
+      <h1>Docs and API</h1>
+      <p class="lede">Everything Vigil decides is written down here: the rules it runs, how it grades itself afterwards, and a read API that is free to call and never spends CoinMarketCap credits.</p>
+    </header>
+
+    <section id="tags">
+      <h2>What a tag means</h2>
+      <p>Every token gets one of three tags when Vigil first looks at it, usually within minutes of launch. The tag is a statement about what CoinMarketCap's data showed at that moment, not a price prediction.</p>
+      <div class="verdicts" id="verdicts"><div class="skeleton" style="height:160px"></div></div>
+    </section>
+
+    <section id="pipeline">
+      <h2>How a tag is made</h2>
+      <p>The collector runs once a minute on a single CoinMarketCap key and stays inside a daily credit budget, so it can run all month on the plan it has.</p>
+      <ol class="steps">
+        <li><b>Find launches.</b> Read the latest swaps on the chain (<code>dex/tokens/transactions</code>, 1 credit) and collect token addresses not seen before.</li>
+        <li><b>Check the age.</b> Read token detail (<code>dex/token</code>, 1 credit). Anything over 6 hours old, or already under $1,000 of liquidity, is set aside and never tagged.</li>
+        <li><b>Read three more sources.</b> The security scan (<code>dex/security/detail</code>), the pools (<code>dex/token/pools</code>) and the top 100 holders with their tags and funding sources (<code>dex/holders/list</code>). One credit each.</li>
+        <li><b>Run the rules.</b> Each rule adds risk points or stops the token outright. The total decides the tag. Every reason names the CMC field it came from.</li>
+        <li><b>Check back.</b> At 1, 6, 24 and 72 hours, read token detail again (1 credit each) and record whether the token is alive, died, rugged or vanished.</li>
+      </ol>
+      <p class="small muted">Every response, refusals included, is stored as a receipt with a hash of the request and body. Any number on any certificate opens to the raw response it came from.</p>
+    </section>
+
+    <section id="rules">
+      <h2>The rules</h2>
+      <p>Served from the same code the verdict engine runs, so this table cannot drift from what the engine does. A test fails if the engine can give a reason that is not listed here.</p>
+      <div id="rulebook"><div class="skeleton" style="height:420px"></div></div>
+    </section>
+
+    <section id="grading">
+      <h2>How tags are graded</h2>
+      <p>Each follow-up compares the token with its own numbers at tag time.</p>
+      <dl class="defs">
+        <div><dt><span class="chip ALIVE">Alive</span></dt><dd>None of the below.</dd></div>
+        <div><dt><span class="chip DIED">Died</span></dt><dd>Price down 80% or more since the tag, or liquidity under $1,000.</dd></div>
+        <div><dt><span class="chip RUGGED">Rugged</span></dt><dd>A pool the creator controls lost 90% or more of its liquidity. Launchpad bonding curves cannot be pulled by the creator, so they are never graded Rugged.</dd></div>
+        <div><dt><span class="chip VANISHED">Vanished</span></dt><dd>CoinMarketCap no longer returns the token at all.</dd></div>
+      </dl>
+      <ul class="plain">
+        <li><b>Only collector tags count.</b> Tokens tagged on request are shown, but kept off the scoreboard, so nobody can pad it.</li>
+        <li><b>Only tokens that were alive count.</b> Anything under $1,000 of liquidity at tag time is left out, because grading an already-dead token flatters the result.</li>
+        <li><b>A rug stays a rug.</b> If a pool was pulled at 1 or 6 hours, the 24 hour grade stays Rugged even if someone adds dust liquidity back.</li>
+        <li><b>Tags are never rewritten.</b> When the rules change, old tags keep the rules version they were issued under, which is stored on each certificate.</li>
+        <li><b>Small samples are marked.</b> Every death rate on the scoreboard carries its 95% Wilson interval.</li>
+      </ul>
+    </section>
+
+    <section id="api">
+      <h2>API</h2>
+      <p>Plain JSON over HTTPS. No key, no sign-up, CORS open for GET. Responses are cached at the edge for 15 seconds. Reading never calls CoinMarketCap; only <code>POST /api/check</code> spends credits.</p>
+      <div class="base"><span class="faint small">Base URL</span><code id="base"></code><button type="button" class="icon-btn" data-copy="" id="base-copy">Copy</button></div>
+      <div id="endpoints"></div>
+    </section>
+
+    <section id="embeds">
+      <h2>Embeds and feeds</h2>
+      <h3>Badge</h3>
+      <p>A live SVG tag for any token, for READMEs, sites and community posts. It shows the latest follow-up as soon as it lands. Untagged tokens get a grey badge instead of an error, so an embed never breaks.</p>
+      <div id="badge-demo"></div>
+      <h3>Atom feed</h3>
+      <p>The 50 newest tags, for feed readers and RSS-to-Telegram or Discord bots: <a id="atom" href="/api/feed.atom"><code>/api/feed.atom</code></a></p>
+      <h3>CSV export</h3>
+      <p>Every live tag with its price and liquidity at each follow-up, for your own analysis: <a href="/api/export.csv" download><code>/api/export.csv</code></a>. Add <code>?verdict=RED</code> for one tag. Cells that would run as spreadsheet formulas are defused.</p>
+    </section>
+
+    <section id="limits">
+      <h2>Limits</h2>
+      <ul class="plain">
+        <li><b>Solana only, for now.</b> The code reads BSC, Base and Ethereum too; the collector watches Solana to keep inside one key's monthly credits. Tagging on request works on all four.</li>
+        <li><b>Too early is not clean.</b> When CMC has not scanned a contract or indexed its holders yet, a token can be Amber at best, never Green.</li>
+        <li><b>Rules, not a model.</b> Thresholds are fixed by hand and every one is listed above. The scoreboard is how they get judged.</li>
+        <li><b>Most new tokens die.</b> The tags do not pick winners. They cut how often you hold a dead one, and the scoreboard shows by how much.</li>
+        <li><b>Not financial advice.</b> Vigil is an independent project, not affiliated with CoinMarketCap.</li>
+      </ul>
+    </section>
+  </main>
+</div>
+
+<script type="module" src="/assets/docs.js"></script>
+</body>
+</html>

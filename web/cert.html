@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Certificate · Vigil</title>
+<meta name="description" content="A Vigil birth certificate: the tag a new token got in its first hours, why, and what happened next.">
+<meta property="og:title" content="A Vigil birth certificate">
+<meta property="og:description" content="The tag a new token got in its first hours, why, and what happened next. Every number has a CoinMarketCap receipt.">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>document.documentElement.dataset.theme = localStorage.getItem("dz.theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
+<link rel="stylesheet" href="/assets/base.css">
+<style>
+  body { background: var(--bg); }
+  .bar { background: var(--white); border-bottom: 1px solid var(--line); }
+  .head-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+  .after { display: grid; grid-template-columns: 300px 1fr; gap: 32px; margin-top: 0; }
+  .after section { background: var(--white); border: 1px solid var(--line); border-radius: var(--r); padding: 20px; }
+  .after h3 { margin: 0 0 8px; font-size: 20px; }
+  @media (max-width: 860px) { .after { grid-template-columns: 1fr; } .after > div:first-child { display: none; } }
+  .bar .wrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; }
+  .bar .mark svg { color: var(--blue); }
+  .bar .acts { display: flex; gap: 8px; }
+  .bar .btn { padding: 9px 14px; font-size: 14px; }
+  .head { padding: 40px 0 28px; display: grid; gap: 10px; }
+  .head h1 { font-size: clamp(32px, 4vw, 48px); }
+  .head p { margin: 0; color: var(--ink-2); }
+  main { padding-bottom: 80px; }
+  @media (max-width: 600px) { .bar .acts .btn:not(.primary) { display: none; } }
+</style>
+</head>
+<body>
+<header class="bar"><div class="wrap">
+  <a class="mark" href="/" style="color:var(--ink)"><span data-mark></span>Vigil</a>
+  <div class="acts"><button class="btn" id="copy" type="button">Copy link</button><a class="btn" href="/docs">Docs</a><a class="btn" href="/app">Dashboard</a><a class="btn primary" href="/app/check">Tag a token</a></div>
+</div></header>
+<main class="wrap">
+  <div class="head" id="head"><div class="skeleton" style="height:48px;width:50%"></div></div>
+  <div id="cert"><div class="skeleton" style="height:520px"></div></div>
+  <div class="after" id="after"></div>
+  <p class="small faint" style="margin-top:28px">Not financial advice. A record of what the CoinMarketCap DEX API reported about this token and what happened afterwards.</p>
+</main>
+<script type="module">
+  import { api, esc, certificate, wireReceipts, wireStars, wireCopy, starBtn, embedBlock, MARK, WORD, MEANS, toast } from "/assets/common.js";
+  document.querySelectorAll("[data-mark]").forEach((e) => (e.outerHTML = MARK));
+  const [, , chain, address] = location.pathname.split("/").map(decodeURIComponent);
+  document.getElementById("copy").addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(location.href); toast("Link copied"); } catch { toast("Copy the address bar to share this page"); }
+  });
+  wireReceipts(document);
+  wireStars(document);
+  wireCopy(document);
+  try {
+    const t = await api(`/api/token/${encodeURIComponent(chain)}/${encodeURIComponent(address)}`);
+    document.title = `${t.symbol}: ${WORD[t.verdict]} · Vigil`;
+    document.getElementById("head").innerHTML = `<div class="head-row"><div><h1>${esc(t.symbol)} was tagged ${esc(WORD[t.verdict])}</h1><p>${esc(MEANS[t.verdict])}. ${esc(t.name)} on ${esc(chain)}.</p></div>${t.source === "live" ? starBtn(t) : ""}</div>`;
+    document.getElementById("cert").innerHTML = certificate(t);
+    document.getElementById("after").innerHTML = `<div></div>${embedBlock(t)}`;
+  } catch (e) {
+    document.getElementById("head").innerHTML = `<h1>No certificate for this token yet</h1><p>Vigil has not tagged <code>${esc(address ?? "")}</code> on ${esc(chain ?? "this chain")}.</p>`;
+    document.getElementById("cert").innerHTML = `<div class="empty"><strong>You can tag it now.</strong><br>It takes four CoinMarketCap calls and about ten seconds. <a href="/app/check?address=${encodeURIComponent(address ?? "")}">Tag this token</a></div>`;
+  }
+</script>
+</body>
+</html>

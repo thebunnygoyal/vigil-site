@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vigil: a birth certificate for every new token</title>
+<meta name="description" content="Vigil tags every new DEX token Red, Amber or Green in its first hours using CoinMarketCap data, then checks back at 1, 6, 24 and 72 hours and publishes how the calls turned out.">
+<meta property="og:title" content="Vigil: a birth certificate for every new token">
+<meta property="og:description" content="Tagged in the first hour. Graded in public at 1, 6, 24 and 72 hours. Built on the CoinMarketCap DEX API.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#3861fb">
+<link rel="alternate" type="application/atom+xml" title="Vigil: new token tags" href="/api/feed.atom">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<script>if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { document.documentElement.classList.add("m"); setTimeout(() => { if (!window.__dz) document.documentElement.classList.remove("m"); }, 4000); }</script>
+<link rel="stylesheet" href="/assets/base.css">
+<link rel="stylesheet" href="/assets/landing.css">
+</head>
+<body>
+
+<div class="mnav" id="mnav" aria-hidden="true">
+  <div class="mnav-in">
+    <a class="mark" href="/" tabindex="-1"><span data-mark></span>Vigil</a>
+    <div class="mlinks" id="mlinks"><i class="mind" aria-hidden="true"></i><a href="#how" tabindex="-1">How it works</a><a href="#cases" tabindex="-1">Case files</a><a href="#scoreboard" tabindex="-1">Scoreboard</a><a href="#autopsies" tabindex="-1">Autopsies</a><a href="#faq" tabindex="-1">FAQ</a></div>
+    <a class="mlive" href="/app/live" tabindex="-1"><span class="live" aria-hidden="true"></span><span id="mnav-live">Live</span></a>
+    <a class="btn primary" href="/app" tabindex="-1">Open dashboard</a>
+  </div>
+</div>
+
+<header class="hero">
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="spot" aria-hidden="true"></div>
+  <nav class="nav wrap" aria-label="Main">
+    <a class="mark" href="/" style="--mark-hole:#3861fb"><span data-mark></span>Vigil</a>
+    <div class="links">
+      <a href="#how">How it works</a>
+      <a href="#cases">Case files</a>
+      <a href="#scoreboard">Scoreboard</a><a href="#autopsies">Autopsies</a>
+      <a href="/docs">Docs and API</a>
+      <a href="#faq">FAQ</a>
+    </div>
+    <div class="cta">
+      <a class="btn ghost" href="/app/check">Tag a token</a>
+      <a class="btn" href="/app">Open dashboard</a>
+    </div>
+  </nav>
+
+  <div class="hero-copy wrap">
+    <a class="pill on-blue hi" href="/app/live" style="--i:0"><span class="live" aria-hidden="true"></span><span class="ticker" id="ticker" aria-live="polite"><span class="tk">Watching Solana launches live</span></span></a>
+    <h1 class="display"><span class="hl" style="--i:1"><span>Know which new tokens</span></span> <span class="hl" style="--i:2"><span>will be dead by tomorrow.</span></span></h1>
+    <p class="lede hi" style="--i:3">Vigil reads CoinMarketCap's data on every new token in its first hours and tags it Red, Amber or Green. Then it checks back at 1, 6, 24 and 72 hours and publishes whether it was right.</p>
+    <div class="actions hi" style="--i:4">
+      <a class="btn" href="/app">See today's tags <span class="arr" data-arrow></span></a>
+      <a class="btn primary solid-on-blue" href="/app/check">Tag a token</a>
+    </div>
+  </div>
+
+  <div class="rack wrap" id="rack" aria-label="Latest tags">
+    <div class="slot left"><div class="skeleton tag-skel"></div></div>
+    <div class="slot center"><div class="skeleton tag-skel"></div></div>
+    <div class="slot right"><div class="skeleton tag-skel"></div></div>
+  </div>
+  <div class="glow" aria-hidden="true"></div>
+</header>
+
+<section class="built-on">
+  <div class="wrap row">
+    <p>Built on <b id="cmc-n">15</b> CoinMarketCap<br>endpoints, <span id="cmc-calls">live</span></p>
+    <ul>
+      <li><code>dex/tokens/transactions</code></li>
+      <li><code>dex/token</code></li>
+      <li><code>dex/security/detail</code></li>
+      <li><code>dex/holders/list</code></li>
+      <li><code>dex/token/pools</code></li>
+      <li><code>dex/liquidity-change/list</code></li>
+      <li><code>dex/holders/detail</code></li>
+      <li><code>dex/holders/count</code></li>
+      <li><code>fear-and-greed</code></li>
+      <li><code>altcoin-season-index</code></li>
+      <li><a class="map-link" href="/app/cmc">See all 15 and what each one powers <span class="arr" data-arrow></span></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="lines" aria-labelledby="lines-h">
+  <div class="rails" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="events" id="events-top"></div>
+  <h2 id="lines-h" class="center-line"><span class="dim">Hundreds of tokens launch every hour.</span><br>Most are dead by tomorrow.</h2>
+  <div class="events" id="events-bottom"></div>
+</section>
+
+<section class="problem wrap" aria-labelledby="problem-h">
+  <div class="problem-grid">
+    <div class="pcard a"><div class="ph"><span class="ico">!</span>Contract scan</div><p><strong>"No risks found"</strong><br><span class="muted">The scan checks the code. The code is fine. The danger is who holds it.</span></p></div>
+    <div class="pcard b"><div class="ph"><span class="ico">%</span>Holder list</div><p><strong>Top 10 hold 31%</strong><br><span class="muted">Looks spread out. Five of those wallets were funded by the same address.</span></p></div>
+    <h2 id="problem-h" class="problem-h"><span class="dim">A buyer has minutes to decide.</span><br>The warnings fire on everything, or on nothing.</h2>
+    <div class="pcard c"><div class="ph"><span class="ico">$</span>Liquidity</div><p><strong>$84k in the pool</strong><br><span class="muted">On a launchpad curve nobody can pull it. Elsewhere the creator can, in one transaction.</span></p></div>
+    <div class="pcard d"><div class="ph"><span class="ico">?</span>Track record</div><p><strong>"Trust our score"</strong><br><span class="muted">Almost no scanner tells you how often its own warnings turned out right.</span></p></div>
+  </div>
+</section>
+
+<section class="intro">
+  <div class="fan" aria-hidden="true"><svg viewBox="0 0 800 300" preserveAspectRatio="none"><path d="M60 0 C 200 160, 390 180, 400 300"/><path d="M200 0 C 280 140, 392 170, 400 300"/><path d="M330 0 C 360 120, 398 160, 400 300"/><path d="M400 0 L 400 300"/><path d="M470 0 C 440 120, 402 160, 400 300"/><path d="M600 0 C 520 140, 408 170, 400 300"/><path d="M740 0 C 600 160, 410 180, 400 300"/></svg></div>
+  <h2>Introducing <span class="mark big" style="--mark-hole:#f8fafd"><span data-mark></span>Vigil</span></h2>
+</section>
+
+<section class="features" id="how" aria-label="How it works">
+  <div class="feature">
+    <div class="f-left"><span class="tag-glyph RED" aria-hidden="true"></span><h3>Reads who holds it,<br>not just the code</h3></div>
+    <div class="f-mid"><div class="frame" id="preview-holders"><div class="skeleton" style="height:240px"></div></div></div>
+    <div class="f-right"><p class="big-copy"><span class="dim" data-arrow></span> Pulls the top 100 holders with CoinMarketCap's tags and funding sources, drops pool accounts, and finds wallets funded by the same address.</p>
+      <p class="small muted">Bundlers, snipers, the developer's wallet and same-funder groups, from <code>holders/list</code>.</p></div>
+  </div>
+  <div class="feature">
+    <div class="f-left"><span class="tag-glyph AMBER" aria-hidden="true"></span><h3>A tag with reasons<br>you can check</h3></div>
+    <div class="f-mid"><div class="frame tag-frame" id="preview-tag"><div class="skeleton" style="height:320px;width:260px"></div></div></div>
+    <div class="f-right"><p class="big-copy"><span class="dim" data-arrow></span> Plain rules, no model. Every line on a tag names the CoinMarketCap field behind it and links to the raw response.</p>
+      <p class="small muted">Rules version is stamped on every tag. A tag is never changed after its first follow-up.</p></div>
+  </div>
+  <div class="feature">
+    <div class="f-left"><span class="tag-glyph GREEN" aria-hidden="true"></span><h3>Grades itself<br>in public</h3></div>
+    <div class="f-mid"><div class="frame" id="preview-score"><div class="skeleton" style="height:220px"></div></div></div>
+    <div class="f-right"><p class="big-copy"><span class="dim" data-arrow></span> Comes back at 1, 6, 24 and 72 hours. Records whether each token is alive, died, was rugged, or vanished.</p>
+      <p class="small muted">The scoreboard shows how often Red died compared with Green, and which signals actually predicted it.</p></div>
+  </div>
+</section>
+
+<section class="cases wrap" id="cases" aria-labelledby="cases-h">
+  <div class="sec-head">
+    <span class="pill"><span class="dot">✦</span>Case files</span>
+    <h2 id="cases-h">Hear it from the tokens</h2>
+    <p class="muted">Real tags and what happened next. The misses are here too: a Green that died and a Red that lived, whenever there is one.</p>
+  </div>
+  <div class="case-row" id="case-row"><div class="skeleton" style="height:380px;flex:1"></div><div class="skeleton" style="height:380px;flex:1"></div></div>
+</section>
+
+<section class="dash wrap" aria-labelledby="dash-h">
+  <div class="dash-copy">
+    <span class="pill"><span class="dot">✦</span>Dashboard</span>
+    <h2 id="dash-h">Built for the first hour of a token's life</h2>
+    <p class="muted">The registry of every tag, the follow-ups as they land, the scoreboard, and the raw receipts. Updated every minute.</p>
+    <a class="btn primary" href="/app">Open dashboard <span class="arr" data-arrow></span></a>
+  </div>
+  <div class="window" aria-hidden="true">
+    <div class="win-side"><div class="mark small"><span data-mark></span>Vigil</div><span class="on">Overview</span><span>Registry</span><span>Tag a token</span><span>Scoreboard</span><span>Outcomes</span><span>Receipts</span></div>
+    <div class="win-main"><div class="win-top">Registry<span id="win-count" class="faint"></span><span class="win-live"><span class="live" aria-hidden="true"></span><span id="win-ago">Live</span></span></div><table id="win-table"></table></div>
+  </div>
+</section>
+
+<section class="three wrap" id="api" aria-label="Ways to use it">
+  <div class="tcard">
+    <div class="tvis"><div class="mini-form" id="mf"><div class="seg"><i class="seg-ind" aria-hidden="true"></i><span class="on">Solana</span><span>BSC</span><span>Base</span><span>Ethereum</span></div><div class="field" id="mf-field"><span id="mf-text">Paste a token address</span><i class="caret" aria-hidden="true"></i></div><div class="go" id="mf-go"><span id="mf-go-t">Tag it</span><i class="go-bar" aria-hidden="true"></i></div><div class="mf-result" id="mf-result" aria-hidden="true"></div></div></div>
+    <h3>Tag any token</h3><p class="muted">Paste an address and get a full certificate in seconds, from four live CoinMarketCap calls.</p>
+    <a class="btn" href="/app/check">Tag a token <span class="arr" data-arrow></span></a>
+  </div>
+  <div class="tcard">
+    <div class="tvis"><div class="rlist" id="rlist"></div></div>
+    <h3>Receipts for every number</h3><p class="muted">Each CoinMarketCap response is stored with its endpoint, params, credits and a hash. Open any one.</p>
+    <a class="btn" href="/app/receipts">Browse receipts <span class="arr" data-arrow></span></a>
+  </div>
+  <div class="tcard">
+    <div class="tvis term-vis"><div class="term"><div class="term-bar" aria-hidden="true"><i></i><i></i><i></i><span>api</span></div><pre class="code" id="term">curl <span class="s">/api/lookup/solana/&lt;address&gt;</span>
+curl <span class="s">/api/events?since=&lt;ms&gt;</span>
+curl <span class="s">/api/scoreboard</span>
+&lt;img src=<span class="s">"/api/badge/…svg"</span>&gt;</pre></div></div>
+    <h3>A JSON API for bots and agents</h3><p class="muted">The same tags, outcomes and receipts as plain JSON, plus live badges, an Atom feed and CSV. No key needed to read.</p>
+    <a class="btn" href="/docs#api">Read the API docs <span class="arr" data-arrow></span></a>
+  </div>
+</section>
+
+<section class="steps wrap" aria-labelledby="steps-h">
+  <div class="sec-head split">
+    <div><span class="pill"><span class="dot">✦</span>The protocol</span><h2 id="steps-h">From launch to autopsy, every step a CoinMarketCap call</h2></div>
+    <p class="muted">Every minute the collector reads the swap tape, finds tokens trading on launchpads, and spends one credit on an age check. Only tokens under six hours old with at least $1k of liquidity get tagged.</p>
+  </div>
+  <ol class="steplist">
+    <li><span class="sn">Step 1, spot</span><h3>Find it in the swap tape</h3><p class="muted"><code>dex/tokens/transactions</code> on Solana, filtered to pump.fun, PumpSwap, Meteora, LaunchLab and other launchpads.</p></li>
+    <li><span class="sn">Step 2, examine</span><h3>Read four sources</h3><p class="muted">Token detail, security scan, pools, and the top 100 holders with tags and funding sources.</p></li>
+    <li><span class="sn">Step 3, tag</span><h3>Red, Amber or Green</h3><p class="muted">Hard stops (a live mint, a honeypot, one funder holding 20%) make it Red. Smaller risks add up.</p></li>
+    <li><span class="sn">Step 4, follow up</span><h3>Check back four times</h3><p class="muted">At 1, 6, 24 and 72 hours, one credit each, read against SOL's own move. The outcome goes on the scoreboard, right or wrong.</p></li>
+    <li><span class="sn">Step 5, autopsy</span><h3>Name who pulled it</h3><p class="muted">Liquidity changes, the creator's own swaps, what they still hold and the true holder count. Every rug becomes a transaction with a time and a wallet.</p></li>
+  </ol>
+</section>
+
+<section class="score wrap" id="scoreboard" aria-labelledby="score-h">
+  <div class="sec-head split">
+    <div><span class="pill"><span class="dot">✦</span>Scoreboard</span><h2 id="score-h">Is the tag worth anything?</h2></div>
+    <p class="muted" id="score-note">How many tokens were still alive at each follow-up, by the tag they got. Tokens already dead when found are left out, so they cannot flatter the numbers.</p>
+  </div>
+  <div class="score-body" id="score-body"><div class="skeleton" style="height:260px"></div></div>
+</section>
+
+<section class="autopsy wrap" id="autopsies" aria-labelledby="aut-h">
+  <div class="sec-head split">
+    <div><span class="pill"><span class="dot">✦</span>Autopsies</span><h2 id="aut-h">When a token dies, find out who killed it</h2></div>
+    <p class="muted">After its 1-hour check every tag is opened up with four more CoinMarketCap endpoints. Nothing here is guessed from the price chart: each line is a transaction you can open.</p>
+  </div>
+  <div class="aut-body" id="aut-body"><div class="skeleton" style="height:300px"></div></div>
+</section>
+
+<section class="honest wrap" aria-labelledby="honest-h">
+  <div>
+    <span class="pill"><span class="dot">✦</span>Honesty, built in</span>
+    <h2 id="honest-h">Hard to fool,<br>including ourselves</h2>
+    <ul class="hlist">
+      <li><strong>Frozen tags</strong><span class="muted">Once the first follow-up exists, a tag can never be changed. Rule changes only apply to new tokens.</span></li>
+      <li><strong>Receipts</strong><span class="muted">Every number links to the CoinMarketCap response it came from, refusals included.</span></li>
+      <li><strong>Misses on the front page</strong><span class="muted">The case files show Greens that died and Reds that lived, not just the calls that flatter us.</span></li>
+      <li><strong>"Too early" is a real answer</strong><span class="muted">If CoinMarketCap has not scanned the contract or indexed the holders yet, the best a token can get is Amber.</span></li>
+    </ul>
+  </div>
+  <div class="receipt-vis" id="receipt-vis"><div class="skeleton" style="height:360px"></div></div>
+</section>
+
+<section class="faq" id="faq" aria-labelledby="faq-h">
+  <div class="wrap faq-grid">
+    <div>
+      <span class="pill on-blue"><span class="dot">✦</span>FAQ</span>
+      <h2 id="faq-h">Good questions.<br>Straight answers.</h2>
+      <p class="lede on-blue-text">What Vigil is, what it is not, and how far to trust it.</p>
+      <div class="faq-card"><span data-mark></span><p>Want to see it on a token you're watching?</p><a class="btn" href="/app/check">Tag a token</a></div>
+    </div>
+    <div class="qa">
+      <details open><summary>Is this financial advice?</summary><p>No. It is a record of what CoinMarketCap's data said about a token in its first hours and what happened to it afterwards. It never tells you to buy or sell anything.</p></details>
+      <details><summary>Why rules and not AI?</summary><p>Because every tag has to be explainable and checkable. Each line names the field it came from, and the rules are short enough to read in the source. A model would be harder to audit and easier to fool.</p></details>
+      <details><summary>What counts as "dead"?</summary><p>Price down 80% or more from the moment it was tagged, or less than $1k of liquidity left (Died). A creator-controlled pool losing 90% of its liquidity (Rugged). CoinMarketCap no longer returning the token (Vanished).</p></details>
+      <details><summary>Why would a Green token die?</summary><p>Green means we looked and found none of the warning signs we know how to read. Most new tokens die anyway, from simple lack of interest. The useful question is whether Greens die less often than Reds, and the scoreboard answers it.</p></details>
+      <details><summary>Which chains does it cover?</summary><p>The live collector watches Solana launchpads. Tagging on request works for Solana, BSC, Base and Ethereum addresses.</p></details>
+      <details><summary>Where does the data come from?</summary><p>Only from CoinMarketCap: 15 endpoints across the DEX API, Fear and Greed, the altcoin season index, global metrics and quotes. Every response is stored as a receipt you can open. <a href="/app/cmc">See the full map</a>.</p></details>
+      <details><summary>Could this be built without CoinMarketCap?</summary><p>No. Holder tags and funding sources make the clusters, the security scan reads the contract, liquidity changes name who pulled a pool, and the creator's own swaps show who sold. Take any one away and a whole part of the tag or the autopsy goes with it.</p></details>
+      <details><summary>Does the market mood matter?</summary><p>Every tag is stamped with CoinMarketCap's Fear and Greed reading at the moment it was made, and every follow-up is read against SOL's own move, so a token is not blamed for a falling market.</p></details>
+      <details><summary>Can I use it from a bot?</summary><p>Yes. The feed, each certificate, the scoreboard and the receipts are plain JSON under <code>/api</code>.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="final">
+  <div class="floaters" id="floaters" aria-hidden="true"></div>
+  <span class="pill"><span class="dot">✦</span>For anyone buying in the first hour</span>
+  <h2>Check the tag<br>before you ape in</h2>
+  <p class="muted">Free. No account. Every number comes with its receipt.</p>
+  <div class="actions"><a class="btn primary" href="/app">Open dashboard <span class="arr" data-arrow></span></a><a class="btn" href="/app/check">Tag a token</a></div>
+</section>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-top">
+      <div><a class="mark" href="/"><span data-mark></span>Vigil</a><p class="foot-line"><span class="dim">Every new token gets a tag.</span><br>Then we check if we were right.</p></div>
+      <div class="foot-cols">
+        <div><span class="faint">Product</span><a href="/app">Dashboard</a><a href="/app/live">Live wire</a><a href="/app/check">Tag a token</a><a href="/app/scoreboard">Scoreboard</a><a href="/app/receipts">Receipts</a></div>
+        <div><span class="faint">Build on it</span><a href="/docs">Docs</a><a href="/docs#rules">The rules</a><a href="/docs#api">JSON API</a><a href="/api/feed.atom">Atom feed</a><a href="/api/export.csv">CSV export</a></div>
+        <div><span class="faint">On this page</span><a href="#how">How it works</a><a href="#cases">Case files</a><a href="#faq">FAQ</a></div>
+        <div><span class="faint">Built with</span><a href="https://coinmarketcap.com/api/documentation/" target="_blank" rel="noopener">CoinMarketCap API</a></div>
+      </div>
+    </div>
+    <p class="small faint">Not financial advice. Data from the CoinMarketCap DEX API. Vigil is an independent project and is not affiliated with CoinMarketCap.</p>
+  </div>
+  <div class="giant" id="giant" aria-hidden="true">vigil</div>
+</footer>
+
+<script type="module" src="/assets/landing.js"></script>
+</body>
+</html>
