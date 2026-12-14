@@ -562,3 +562,12 @@
 @media (prefers-reduced-motion: reduce) { .aut-dots i { transform: none; transition: none; } }
 
 @media (max-width: 600px) { .ticker { max-width: calc(100vw - 80px); } .tk { max-width: calc(100vw - 80px); overflow: hidden; text-overflow: ellipsis; } }
+
+/* Footer link row: the shape opengap.xyz/stake uses, one row of icon links
+   above the copyright line. Empty slots stay hidden until they have a URL. */
+.foot-links { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+.foot-links .fl { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); text-decoration: none; font-size: 13px; line-height: 1; transition: color .15s ease, border-color .15s ease; }
+.foot-links .fl:hover { color: var(--ink); border-color: var(--ink-3); }
+.foot-links .fl svg { width: 16px; height: 16px; display: block; }
+.foot-links .fl[hidden] { display: none; }
+.foot-links .fl:not(.wide) { width: 34px; padding: 0; justify-content: center; }
