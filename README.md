@@ -11,7 +11,7 @@ It checks back at 1, 6, 24 and 72 hours, autopsies the ones that die, and publis
 
 [![Demo video](https://img.shields.io/badge/demo-watch%20on%20YouTube-ff0000?style=flat-square&logo=youtube&logoColor=white)](https://youtu.be/GNyD7rGqfSQ)
 [![Built on CoinGecko](https://img.shields.io/badge/built%20on-CoinGecko%20API-17181b?style=flat-square)](https://docs.coingecko.com)
-[![Node 24](https://img.shields.io/badge/node-24%2B-3c873a?style=flat-square&logo=node.js&logoColor=white)](#run-it-locally)
+[![Node 22+](https://img.shields.io/badge/node-22%2B-3c873a?style=flat-square&logo=node.js&logoColor=white)](#run-it-locally)
 [![Zero dependencies](https://img.shields.io/badge/runtime%20deps-0-brightgreen?style=flat-square)](package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](LICENSE)
 
@@ -158,7 +158,7 @@ flowchart LR
   </tr>
   <tr>
     <td><b>Live view.</b> New tags, follow-ups and autopsies as they land, with toasts and an unread count.</td>
-    <td><b>Built on CoinGecko.</b> All 15 endpoints mapped to the feature each one powers and what would stop existing without it, with live call counts.</td>
+    <td><b>Built on CoinGecko.</b> All seven endpoints mapped to the feature each one powers and what would stop existing without it, with live call counts.</td>
   </tr>
 </table>
 
@@ -204,7 +204,7 @@ Everything below is served by the local server; the scoreboard is at `/app/score
 
 ## Run it locally
 
-Requires **Node 24+**. No runtime dependencies: it uses Node's built-in SQLite, TypeScript stripping and test runner.
+Requires **Node 22 or newer**. No runtime dependencies: it uses Node's built-in SQLite, TypeScript stripping and test runner.
 
 ```bash
 git clone https://github.com/thebunnygoyal/vigil-site && cd vigil-site
