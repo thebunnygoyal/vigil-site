@@ -4,9 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vigil: a birth certificate for every new token</title>
-<meta name="description" content="Vigil tags every new DEX token Red, Amber or Green in its first hours using CoinMarketCap data, then checks back at 1, 6, 24 and 72 hours and publishes how the calls turned out.">
+<meta name="description" content="Vigil tags every new DEX token Red, Amber or Green in its first hours using CoinGecko data, then checks back at 1, 6, 24 and 72 hours and publishes how the calls turned out.">
 <meta property="og:title" content="Vigil: a birth certificate for every new token">
-<meta property="og:description" content="Tagged in the first hour. Graded in public at 1, 6, 24 and 72 hours. Built on the CoinMarketCap DEX API.">
+<meta property="og:description" content="Tagged in the first hour. Graded in public at 1, 6, 24 and 72 hours. Built on the CoinGecko DEX API.">
+<meta property="og:image" content="http://localhost:8787/assets/og.png">
+<meta property="og:url" content="http://localhost:8787/">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#3861fb">
 <link rel="alternate" type="application/atom+xml" title="Vigil: new token tags" href="/api/feed.atom">
@@ -47,7 +49,7 @@
   <div class="hero-copy wrap">
     <a class="pill on-blue hi" href="/app/live" style="--i:0"><span class="live" aria-hidden="true"></span><span class="ticker" id="ticker" aria-live="polite"><span class="tk">Watching Solana launches live</span></span></a>
     <h1 class="display"><span class="hl" style="--i:1"><span>Know which new tokens</span></span> <span class="hl" style="--i:2"><span>will be dead by tomorrow.</span></span></h1>
-    <p class="lede hi" style="--i:3">Vigil reads CoinMarketCap's data on every new token in its first hours and tags it Red, Amber or Green. Then it checks back at 1, 6, 24 and 72 hours and publishes whether it was right.</p>
+    <p class="lede hi" style="--i:3">Vigil reads CoinGecko's data on every new token in its first hours and tags it Red, Amber or Green. Then it checks back at 1, 6, 24 and 72 hours and publishes whether it was right.</p>
     <div class="actions hi" style="--i:4">
       <a class="btn" href="/app">See today's tags <span class="arr" data-arrow></span></a>
       <a class="btn primary solid-on-blue" href="/app/check">Tag a token</a>
@@ -64,7 +66,7 @@
 
 <section class="built-on">
   <div class="wrap row">
-    <p>Built on <b id="cmc-n">15</b> CoinMarketCap<br>endpoints, <span id="cmc-calls">live</span></p>
+    <p>Built on <b id="cmc-n">7</b> CoinGecko<br>endpoints, <span id="cmc-calls">live</span></p>
     <ul>
       <li><code>dex/tokens/transactions</code></li>
       <li><code>dex/token</code></li>
@@ -76,7 +78,7 @@
       <li><code>dex/holders/count</code></li>
       <li><code>fear-and-greed</code></li>
       <li><code>altcoin-season-index</code></li>
-      <li><a class="map-link" href="/app/cmc">See all 15 and what each one powers <span class="arr" data-arrow></span></a></li>
+      <li><a class="map-link" href="/app/cmc">See every one and what it powers <span class="arr" data-arrow></span></a></li>
     </ul>
   </div>
 </section>
@@ -107,13 +109,13 @@
   <div class="feature">
     <div class="f-left"><span class="tag-glyph RED" aria-hidden="true"></span><h3>Reads who holds it,<br>not just the code</h3></div>
     <div class="f-mid"><div class="frame" id="preview-holders"><div class="skeleton" style="height:240px"></div></div></div>
-    <div class="f-right"><p class="big-copy"><span class="dim" data-arrow></span> Pulls the top 100 holders with CoinMarketCap's tags and funding sources, drops pool accounts, and finds wallets funded by the same address.</p>
+    <div class="f-right"><p class="big-copy"><span class="dim" data-arrow></span> Reads the top-10 holder share, the holder count and the developer's own holding, and grades concentration on what CoinGecko has actually indexed.</p>
       <p class="small muted">Bundlers, snipers, the developer's wallet and same-funder groups, from <code>holders/list</code>.</p></div>
   </div>
   <div class="feature">
     <div class="f-left"><span class="tag-glyph AMBER" aria-hidden="true"></span><h3>A tag with reasons<br>you can check</h3></div>
     <div class="f-mid"><div class="frame tag-frame" id="preview-tag"><div class="skeleton" style="height:320px;width:260px"></div></div></div>
-    <div class="f-right"><p class="big-copy"><span class="dim" data-arrow></span> Plain rules, no model. Every line on a tag names the CoinMarketCap field behind it and links to the raw response.</p>
+    <div class="f-right"><p class="big-copy"><span class="dim" data-arrow></span> Plain rules, no model. Every line on a tag names the CoinGecko field behind it and links to the raw response.</p>
       <p class="small muted">Rules version is stamped on every tag. A tag is never changed after its first follow-up.</p></div>
   </div>
   <div class="feature">
@@ -149,12 +151,12 @@
 <section class="three wrap" id="api" aria-label="Ways to use it">
   <div class="tcard">
     <div class="tvis"><div class="mini-form" id="mf"><div class="seg"><i class="seg-ind" aria-hidden="true"></i><span class="on">Solana</span><span>BSC</span><span>Base</span><span>Ethereum</span></div><div class="field" id="mf-field"><span id="mf-text">Paste a token address</span><i class="caret" aria-hidden="true"></i></div><div class="go" id="mf-go"><span id="mf-go-t">Tag it</span><i class="go-bar" aria-hidden="true"></i></div><div class="mf-result" id="mf-result" aria-hidden="true"></div></div></div>
-    <h3>Tag any token</h3><p class="muted">Paste an address and get a full certificate in seconds, from four live CoinMarketCap calls.</p>
+    <h3>Tag any token</h3><p class="muted">Paste an address and get a full certificate in seconds, from three live CoinGecko calls.</p>
     <a class="btn" href="/app/check">Tag a token <span class="arr" data-arrow></span></a>
   </div>
   <div class="tcard">
     <div class="tvis"><div class="rlist" id="rlist"></div></div>
-    <h3>Receipts for every number</h3><p class="muted">Each CoinMarketCap response is stored with its endpoint, params, credits and a hash. Open any one.</p>
+    <h3>Receipts for every number</h3><p class="muted">Each CoinGecko response is stored with its endpoint, params, credits and a hash. Open any one.</p>
     <a class="btn" href="/app/receipts">Browse receipts <span class="arr" data-arrow></span></a>
   </div>
   <div class="tcard">
@@ -169,7 +171,7 @@ curl <span class="s">/api/scoreboard</span>
 
 <section class="steps wrap" aria-labelledby="steps-h">
   <div class="sec-head split">
-    <div><span class="pill"><span class="dot">✦</span>The protocol</span><h2 id="steps-h">From launch to autopsy, every step a CoinMarketCap call</h2></div>
+    <div><span class="pill"><span class="dot">✦</span>The protocol</span><h2 id="steps-h">From launch to autopsy, every step a CoinGecko call</h2></div>
     <p class="muted">Every minute the collector reads the swap tape, finds tokens trading on launchpads, and spends one credit on an age check. Only tokens under six hours old with at least $1k of liquidity get tagged.</p>
   </div>
   <ol class="steplist">
@@ -192,7 +194,7 @@ curl <span class="s">/api/scoreboard</span>
 <section class="autopsy wrap" id="autopsies" aria-labelledby="aut-h">
   <div class="sec-head split">
     <div><span class="pill"><span class="dot">✦</span>Autopsies</span><h2 id="aut-h">When a token dies, find out who killed it</h2></div>
-    <p class="muted">After its 1-hour check every tag is opened up with four more CoinMarketCap endpoints. Nothing here is guessed from the price chart: each line is a transaction you can open.</p>
+    <p class="muted">After its 1-hour check every tag is opened up with two more CoinGecko calls. The creator's own buys and sells come from the pool's trade tape, so each line is a transaction you can open.</p>
   </div>
   <div class="aut-body" id="aut-body"><div class="skeleton" style="height:300px"></div></div>
 </section>
@@ -203,9 +205,9 @@ curl <span class="s">/api/scoreboard</span>
     <h2 id="honest-h">Hard to fool,<br>including ourselves</h2>
     <ul class="hlist">
       <li><strong>Frozen tags</strong><span class="muted">Once the first follow-up exists, a tag can never be changed. Rule changes only apply to new tokens.</span></li>
-      <li><strong>Receipts</strong><span class="muted">Every number links to the CoinMarketCap response it came from, refusals included.</span></li>
+      <li><strong>Receipts</strong><span class="muted">Every number links to the CoinGecko response it came from, refusals included.</span></li>
       <li><strong>Misses on the front page</strong><span class="muted">The case files show Greens that died and Reds that lived, not just the calls that flatter us.</span></li>
-      <li><strong>"Too early" is a real answer</strong><span class="muted">If CoinMarketCap has not scanned the contract or indexed the holders yet, the best a token can get is Amber.</span></li>
+      <li><strong>"Too early" is a real answer</strong><span class="muted">If CoinGecko has not scanned the contract or indexed the holders yet, the best a token can get is Amber.</span></li>
     </ul>
   </div>
   <div class="receipt-vis" id="receipt-vis"><div class="skeleton" style="height:360px"></div></div>
@@ -220,14 +222,14 @@ curl <span class="s">/api/scoreboard</span>
       <div class="faq-card"><span data-mark></span><p>Want to see it on a token you're watching?</p><a class="btn" href="/app/check">Tag a token</a></div>
     </div>
     <div class="qa">
-      <details open><summary>Is this financial advice?</summary><p>No. It is a record of what CoinMarketCap's data said about a token in its first hours and what happened to it afterwards. It never tells you to buy or sell anything.</p></details>
+      <details open><summary>Is this financial advice?</summary><p>No. It is a record of what CoinGecko's data said about a token in its first hours and what happened to it afterwards. It never tells you to buy or sell anything.</p></details>
       <details><summary>Why rules and not AI?</summary><p>Because every tag has to be explainable and checkable. Each line names the field it came from, and the rules are short enough to read in the source. A model would be harder to audit and easier to fool.</p></details>
-      <details><summary>What counts as "dead"?</summary><p>Price down 80% or more from the moment it was tagged, or less than $1k of liquidity left (Died). A creator-controlled pool losing 90% of its liquidity (Rugged). CoinMarketCap no longer returning the token (Vanished).</p></details>
+      <details><summary>What counts as "dead"?</summary><p>Price down 80% or more from the moment it was tagged, or less than $1k of liquidity left (Died). A creator-controlled pool losing 90% of its liquidity (Rugged). CoinGecko no longer returning the token (Vanished).</p></details>
       <details><summary>Why would a Green token die?</summary><p>Green means we looked and found none of the warning signs we know how to read. Most new tokens die anyway, from simple lack of interest. The useful question is whether Greens die less often than Reds, and the scoreboard answers it.</p></details>
       <details><summary>Which chains does it cover?</summary><p>The live collector watches Solana launchpads. Tagging on request works for Solana, BSC, Base and Ethereum addresses.</p></details>
-      <details><summary>Where does the data come from?</summary><p>Only from CoinMarketCap: 15 endpoints across the DEX API, Fear and Greed, the altcoin season index, global metrics and quotes. Every response is stored as a receipt you can open. <a href="/app/cmc">See the full map</a>.</p></details>
-      <details><summary>Could this be built without CoinMarketCap?</summary><p>No. Holder tags and funding sources make the clusters, the security scan reads the contract, liquidity changes name who pulled a pool, and the creator's own swaps show who sold. Take any one away and a whole part of the tag or the autopsy goes with it.</p></details>
-      <details><summary>Does the market mood matter?</summary><p>Every tag is stamped with CoinMarketCap's Fear and Greed reading at the moment it was made, and every follow-up is read against SOL's own move, so a token is not blamed for a falling market.</p></details>
+      <details><summary>Where does the data come from?</summary><p>Only from CoinGecko: seven endpoints across its onchain DEX API, the global market endpoint and the SOL price. Every response is stored as a receipt you can open. <a href="/app/sources">See the full map, including what is not covered</a>.</p></details>
+      <details><summary>What does CoinGecko not cover?</summary><p>Seven signals the earlier CoinGecko build used are dropped rather than estimated: the Fear and Greed index, the altcoin season index, the LP locked and burned share, bundler, sniper and bot wallet tags, same-funder wallet clusters, the single top-wallet share, and per-transaction liquidity adds and removes. Each rule that needed one cannot fire, and the README names them. Nothing is invented to fill the gap.</p></details>
+      <details><summary>Does the market mood matter?</summary><p>Every tag is stamped with total market cap, BTC dominance and SOL's price at the moment it was made, and every follow-up is read against SOL's own move, so a token is not blamed for a falling market. CoinGecko publishes no Fear and Greed index, so that part of the stamp is gone.</p></details>
       <details><summary>Can I use it from a bot?</summary><p>Yes. The feed, each certificate, the scoreboard and the receipts are plain JSON under <code>/api</code>.</p></details>
     </div>
   </div>
@@ -249,20 +251,10 @@ curl <span class="s">/api/scoreboard</span>
         <div><span class="faint">Product</span><a href="/app">Dashboard</a><a href="/app/live">Live wire</a><a href="/app/check">Tag a token</a><a href="/app/scoreboard">Scoreboard</a><a href="/app/receipts">Receipts</a></div>
         <div><span class="faint">Build on it</span><a href="/docs">Docs</a><a href="/docs#rules">The rules</a><a href="/docs#api">JSON API</a><a href="/api/feed.atom">Atom feed</a><a href="/api/export.csv">CSV export</a></div>
         <div><span class="faint">On this page</span><a href="#how">How it works</a><a href="#cases">Case files</a><a href="#faq">FAQ</a></div>
-        <div><span class="faint">Built with</span><a href="https://coinmarketcap.com/api/documentation/" target="_blank" rel="noopener">CoinMarketCap API</a></div>
+        <div><span class="faint">Built with</span><a href="https://docs.coingecko.com" target="_blank" rel="noopener">CoinGecko API</a><a href="https://superteam.fun/earn/hackathon/long-tail/" target="_blank" rel="noopener">Long Tail hackathon</a></div>
       </div>
     </div>
-    <div class="foot-links" aria-label="Vigil elsewhere">
-      <!-- X, Telegram and Discord have no account yet. Fill href and drop the
-           hidden attribute when they exist. Nothing else has to change. -->
-      <a class="fl" href="" aria-label="Vigil on X" title="Vigil on X" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 3h3.1l-6.8 7.8L21.8 21h-6.3l-4.9-6.4L4.9 21H1.8l7.3-8.3L2.2 3h6.4l4.4 5.8L17.5 3zm-1.1 16.1h1.7L7.7 4.8H5.9l10.5 14.3z"/></svg></a>
-      <a class="fl" href="" aria-label="Vigil on Telegram" title="Vigil on Telegram" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6c.2-.9-.7-1.6-1.5-1.3L2.9 10.1c-1 .4-.9 1.8.1 2.1l4.4 1.3 1.7 5.1c.2.7 1.1.9 1.6.3l2.3-2.4 4.4 3.2c.6.5 1.5.1 1.7-.6l2.8-14.5zM8.9 12.9l8.4-5.2-6.8 6.4-.3 3.1-1.3-4.3z"/></svg></a>
-      <a class="fl" href="" aria-label="Vigil on Discord" title="Vigil on Discord" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.3 5.3A16.9 16.9 0 0 0 15 4l-.2.4c1.5.4 2.2.9 2.9 1.4a13.6 13.6 0 0 0-11.4 0c.7-.5 1.5-1 2.9-1.4L9 4a16.9 16.9 0 0 0-4.3 1.3C2.1 9 1.4 12.6 1.7 16.2A17 17 0 0 0 6.9 19l.6-1.1c-.8-.3-1.5-.7-2.1-1.2l.5-.4a12.1 12.1 0 0 0 10.2 0l.5.4c-.6.5-1.3.9-2.1 1.2l.6 1.1a17 17 0 0 0 5.2-2.8c.4-4.2-.6-7.8-2.5-10.9zM8.9 14.3c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2zm6.2 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2z"/></svg></a>
-      <a class="fl wide" href="https://docs.google.com/presentation/d/1-wf8fd91ByuRq7r7Qun4LAswmfYtUFR_DgPYUNUTEZk/edit" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6"/></svg>Pitch deck</a>
-      <!-- The demo video has no file yet. Put the URL in and drop hidden. -->
-      <a class="fl wide" href="" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 9.5l4.5 2.5-4.5 2.5z"/></svg>Demo video</a>
-    </div>
-    <p class="small faint">Not financial advice. Data from the CoinMarketCap DEX API. Vigil is an independent project and is not affiliated with CoinMarketCap.</p>
+    <p class="small faint"><b>Data by Coingecko API.</b> Not financial advice. Vigil is an independent project and is not affiliated with CoinGecko.</p>
   </div>
   <div class="giant" id="giant" aria-hidden="true">vigil</div>
 </footer>

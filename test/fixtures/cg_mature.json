@@ -1,0 +1,213 @@
+{
+ "data": {
+  "token": {
+   "sym": "JUP",
+   "n": "Jupiter",
+   "lg": "https://coin-images.coingecko.com/coins/images/34188/large/jup.png?1704266489",
+   "p": 0.1836733745,
+   "mcap": 609679743.036982,
+   "liqUsd": 3064356.536291749,
+   "pubAt": 1707357875000,
+   "crt": null,
+   "own": null,
+   "sts": [
+    {
+     "tp": "1h",
+     "nb": 0,
+     "ns": 0,
+     "but": 0,
+     "sut": 0,
+     "ut": 0,
+     "vu": 0,
+     "pc": 0
+    }
+   ],
+   "web": null,
+   "tw": null,
+   "tg": null,
+   "cexs": []
+  },
+  "pools": [
+   {
+    "addr": "C8Gr6AUuq9hEdSYJzoEpNcdjpojPZwqG5MtQbeouNNwg",
+    "exn": "meteora",
+    "liqUsd": 1265432.3842,
+    "pubAt": 1710817903000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "C1MgLojNLWBKADvu9BHdtgzz1oZX4dZ5zGdGcgvvW8Wz",
+    "exn": "orca",
+    "liqUsd": 389258.333,
+    "pubAt": 1777593603000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "2QrWsSWrGvoAqkDC5XSGqjS752RWLaopqAaGrbugSxBL",
+    "exn": "meteora",
+    "liqUsd": 277728.9767,
+    "pubAt": 1710817903000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "HfgjZDmexhFVD28Vkb1NbQwWeXP3uDcVTLPjSGHmRHhL",
+    "exn": "meteora",
+    "liqUsd": 161355.4409,
+    "pubAt": 1716847920000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "HdsFGjjY46twFKjqHqUyT2bnRS4XCo1HaExts5CSNprU",
+    "exn": "meteora",
+    "liqUsd": 150615.3604,
+    "pubAt": 1713957120000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "6cDtJkcJKFEsGDhptmgvy3XtbwyRqnW3GoGcmnwVzJ7U",
+    "exn": "meteora",
+    "liqUsd": 146211.4283,
+    "pubAt": 1710817903000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "3xNGdc58axYtrJ64STQz5TrdQWVtWHLR888iRBbWZnEe",
+    "exn": "meteora",
+    "liqUsd": 102392.5567,
+    "pubAt": 1761396180000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "AUgbdzNob9S8MiVHm4Qruqz3VsZGoqtMZnSzv45juDbL",
+    "exn": "meteora",
+    "liqUsd": 72980.966,
+    "pubAt": 1710817903000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "Et6HnPjetV8AzmxNAfzKJ6ax5VM82ZB7phY465Ns5iZW",
+    "exn": "zerofi",
+    "liqUsd": 54616.3148,
+    "pubAt": 1781569535000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "EZVkeboWeXygtq8LMyENHyXdF5wpYrtExRNH9UwB1qYw",
+    "exn": "raydium-clmm",
+    "liqUsd": 36129.7936,
+    "pubAt": 1707357875000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "4Ui9QdDNuUaAGqCPcDSp191QrixLzQiLxJ1Gnqvz3szP",
+    "exn": "orca",
+    "liqUsd": 31239.61,
+    "pubAt": 1777593603000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "3v2am7LrJD3Vc3XN6b6gH8whQqXbR3u2La3N4BdCzxu3",
+    "exn": "raydium-clmm",
+    "liqUsd": 29087.0073,
+    "pubAt": 1707357875000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "BdFK8v9bVSe9pSXSdGZfL4pzjRpeSyfrkePGiM1cZEdt",
+    "exn": "raydium",
+    "liqUsd": 25516.3693,
+    "pubAt": 1788689813000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "HHMcXebyUakhxnZavV9LBspv8SgsphoEbfhCjz8xPGe1",
+    "exn": "meteora",
+    "liqUsd": 19084.6765,
+    "pubAt": 1710817903000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "Eio6hAieGTAmKgfvbEfbnXke6o5kfEd74tqHm2Z9SFjf",
+    "exn": "meteora",
+    "liqUsd": 17660.3126,
+    "pubAt": 1777593603000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "9ZpFyuMaHjSbM8feuarrWf4VZN2gmLxtwEc3e471n1KN",
+    "exn": "raydium-clmm",
+    "liqUsd": 14718.2846,
+    "pubAt": 1708718401000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "Hk25q7zys179Awoyaa15DVT8DmLECwyha1F8Drp3r9Bj",
+    "exn": "meteora",
+    "liqUsd": 14370.5016,
+    "pubAt": 1761164314000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "EoFtFBgdBXzKeqZc5dtYGvnKicWEvfEZGTZQM9eFTJ6b",
+    "exn": "meteora",
+    "liqUsd": 13700.9218,
+    "pubAt": 1761624120000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "7qt1qBnQ5CNNpMH1no6jYAzuyazP5QWXsUZB7dot5kga",
+    "exn": "meteora",
+    "liqUsd": 8632.7942,
+    "pubAt": 1777593672000,
+    "lr": null,
+    "br": null
+   },
+   {
+    "addr": "6sT1fW2omQZxvUVnfrqSULdrauZ7tGDgdBcZcZF3Fu73",
+    "exn": "meteora",
+    "liqUsd": 7641.9862,
+    "pubAt": 1720289031000,
+    "lr": null,
+    "br": null
+   }
+  ],
+  "info": {
+   "address": "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN",
+   "name": "Jupiter",
+   "symbol": "JUP",
+   "websites": [],
+   "twitter": "JupiterExchange",
+   "telegram": "jup_marketing",
+   "gt_score": 89.6103896103896,
+   "holders": {
+    "count": 824310,
+    "top10Pct": 64.7222,
+    "lastUpdated": "2026-12-15T22:11:28Z"
+   },
+   "mintAuthority": "no",
+   "freezeAuthority": "no",
+   "honeypot": "unknown",
+   "developerAddress": "PKEzqpwi8GinpsKmUmFFsxhFRa751aZZfJkaN6UjDF2",
+   "developerPct": 0,
+   "launchpad": null
+  }
+ }
+}

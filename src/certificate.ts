@@ -1,13 +1,15 @@
-// A birth certificate: everything CoinMarketCap can tell us about a token in
-// four calls (token detail, security, pools, top-100 holders), boiled down to
-// plain facts. The verdict engine reads only these facts.
+// A birth certificate: everything CoinGecko can tell us about a token, boiled
+// down to plain facts. Three calls: the token record (price, supply, reserve),
+// its pools (the hour's buys and sells), and its info (contract authorities,
+// holder concentration, the developer's holding, links). The verdict engine
+// reads only these facts.
 
-import type { Cmc, Receipt } from "./cmc.ts";
-import { CmcError } from "./cmc.ts";
+import type { Cg, Receipt, DexToken, DexPool, TokenInfo } from "./coingecko.ts";
+import { CgError, tokenDetail, tokenInfo, tokenPools } from "./coingecko.ts";
 import type { Chain } from "./chains.ts";
 
 export interface SecurityItem {
-  code: string; // CMC's riskCode, or its label when riskCode is missing
+  code: string;
   label: string;
   level: "g" | "y" | "r" | string;
   hit: boolean;
@@ -21,51 +23,52 @@ export interface Facts {
   logo?: string;
   creator?: string;
   owner?: string | null;
-  bornAt: number | null; // ms, from token.pubAt
+  bornAt: number | null; // ms, the first pool's creation time
   observedAt: number;
   priceUsd: number | null;
   mcapUsd: number | null;
   liqUsd: number | null;
   security: {
     available: boolean;
-    level: string | null; // CMC securityLevel
-    buyTax: number | null; // percent
+    level: string | null;
+    buyTax: number | null;
     sellTax: number | null;
     items: SecurityItem[];
-    display: Record<string, string>; // honeypotStatus, mintableStatus, ...
+    display: Record<string, string>; // honeypotStatus, mintableStatus, freezableStatus
   };
   pool: {
     count: number;
+    addr: string | null;
     dex: string | null;
     liqUsd: number | null;
     createdAt: number | null;
     lockedPct: number | null;
     burnedPct: number | null;
-    launchpad: boolean; // bonding-curve launchpads: the creator cannot pull this liquidity
+    launchpad: boolean;
   };
   holders: {
     available: boolean;
-    sampled: number; // holders returned (top 100)
-    top10Pct: number; // excludes LP and contract accounts
+    sampled: number;
+    top10Pct: number;
     topWalletPct: number;
-    bundlerPct: number; // tag_initial_bundler
+    bundlerPct: number;
     sniperPct: number;
     botPct: number;
     devPct: number;
-    cluster: { funder: string; wallets: number; pct: number } | null; // largest same-funder group
+    cluster: { funder: string; wallets: number; pct: number } | null;
   };
   activity1h: { buys: number; sells: number; buyers: number; sellers: number; traders: number; volumeUsd: number; priceChangePct: number } | null;
   links: { website?: string; twitter?: string; telegram?: string };
-  cexCount: number; // centralized exchanges listing it; their wallets inflate holder concentration
+  cexCount: number;
 }
 
 export interface Certificate {
   facts: Facts;
   receipts: Receipt[];
-  missing: string[]; // calls the plan refused or that failed
+  missing: string[]; // calls that failed or fields the source does not report
 }
 
-const LAUNCHPADS = /pump\.fun|pumpswap|four\.meme|moonshot|bonk|letsbonk|raydium launchlab|meteora dbc|believe|virtuals|clanker|zora/i;
+const LAUNCHPADS = /pump[-.]?fun|pumpswap|four\.meme|moonshot|bonk|letsbonk|raydium launchlab|meteora dbc|believe|virtuals|clanker|zora/i;
 
 const num = (v: unknown): number | null => {
   if (v === null || v === undefined || v === "") return null;
@@ -73,52 +76,26 @@ const num = (v: unknown): number | null => {
   return Number.isFinite(n) ? n : null;
 };
 
-const tagsOf = (raw: unknown): Record<string, number> => {
-  if (!raw) return {};
-  if (typeof raw === "object") return raw as Record<string, number>;
-  try {
-    return JSON.parse(String(raw));
-  } catch {
-    return {};
-  }
-};
-
-export function factsFrom(chain: Chain, address: string, raw: { token?: any; security?: any; pools?: any[]; holders?: any[] }, observedAt = Date.now()): Facts {
+export function factsFrom(chain: Chain, address: string, raw: { token?: DexToken; info?: TokenInfo; pools?: DexPool[] }, observedAt = Date.now()): Facts {
   const t = raw.token ?? {};
-  const secRaw = Array.isArray(raw.security) ? raw.security[0] : raw.security;
-  const pools = (raw.pools ?? []).slice().sort((a, b) => (num(b.liqUsd) ?? 0) - (num(a.liqUsd) ?? 0));
+  const info = raw.info;
+  const pools = (raw.pools ?? []).slice().sort((a, b) => (b.liqUsd ?? 0) - (a.liqUsd ?? 0));
   const top = pools[0];
 
-  const items: SecurityItem[] = (secRaw?.securityItems ?? []).map((i: any) => ({
-    code: i.riskCode ?? i.code,
-    label: i.code,
-    level: i.riskyLevel,
-    hit: Boolean(i.isHit),
-  }));
-  const display: Record<string, string> = { ...(secRaw?.evmDisplay ?? {}), ...(secRaw?.solanaDisplay ?? {}) };
+  // CoinGecko reports the two Solana authorities and the honeypot check as
+  // "yes", "no" or "unknown". "no" is the clean answer; "unknown" charges
+  // nothing, because a missing answer is not a finding.
+  const display: Record<string, string> = info
+    ? {
+        mintableStatus: info.mintAuthority ?? "unknown",
+        freezableStatus: info.freezeAuthority ?? "unknown",
+        honeypotStatus: info.honeypot ?? "unknown",
+      }
+    : {};
 
-  // Holders: drop LP pools and contracts so concentration means people.
-  const poolAddrs = new Set(pools.map((p) => String(p.addr).toLowerCase()));
-  const people = (raw.holders ?? [])
-    .map((h) => ({ ...h, pct: num(h.percent) ?? 0, tags: tagsOf(h.tags) }))
-    .filter((h) => !h.tags.tag_lp_contract && !h.tags.tag_smart_contract && !poolAddrs.has(String(h.walletAddress).toLowerCase()))
-    .sort((a, b) => b.pct - a.pct);
-  const sum = (xs: { pct: number }[]) => xs.reduce((s, h) => s + h.pct, 0);
-  const tagged = (tag: string) => sum(people.filter((h) => h.tags[tag]));
-
-  let cluster: Facts["holders"]["cluster"] = null;
-  const byFunder = new Map<string, { wallets: number; pct: number }>();
-  for (const h of people) {
-    const f = h.fundingSource;
-    if (!f) continue;
-    const g = byFunder.get(f) ?? { wallets: 0, pct: 0 };
-    g.wallets++;
-    g.pct += h.pct;
-    byFunder.set(f, g);
-  }
-  for (const [funder, g] of byFunder) if (g.wallets >= 2 && (!cluster || g.pct > cluster.pct)) cluster = { funder, ...g };
-
-  const h1 = (t.sts ?? []).find((s: any) => s.tp === "1h");
+  const h = info?.holders ?? null;
+  const holdersAvailable = Boolean(h && h.count !== null && h.top10Pct !== null);
+  const h1 = (t.sts ?? []).find((s) => s.tp === "1h");
 
   return {
     chain: chain.key,
@@ -126,86 +103,86 @@ export function factsFrom(chain: Chain, address: string, raw: { token?: any; sec
     symbol: t.sym ?? "?",
     name: t.n ?? "",
     logo: t.lg || undefined,
-    creator: t.crt || undefined,
-    owner: t.own ?? null,
+    creator: info?.developerAddress ?? undefined,
+    owner: null,
     bornAt: num(t.pubAt) ?? num(top?.pubAt),
     observedAt,
     priceUsd: num(t.p),
     mcapUsd: num(t.mcap),
     liqUsd: num(t.liqUsd) ?? num(top?.liqUsd),
     security: {
-      available: Boolean(secRaw),
-      level: secRaw?.securityLevel ?? null,
-      buyTax: num(secRaw?.extra?.buyTax),
-      sellTax: num(secRaw?.extra?.sellTax),
-      items,
+      available: Boolean(info),
+      level: null, // CoinGecko does not publish a contract risk level
+      buyTax: null, // no buy or sell tax exists on an SPL token
+      sellTax: null,
+      items: [], // the authorities above are the contract checks this source reports
       display,
     },
     pool: {
       count: pools.length,
+      addr: top?.addr ?? null,
       dex: top?.exn ?? null,
       liqUsd: num(top?.liqUsd),
       createdAt: num(top?.pubAt),
-      lockedPct: num(top?.lr) === null ? null : num(top?.lr)! * (num(top?.lr)! <= 1 ? 100 : 1),
-      burnedPct: num(top?.br) === null ? null : num(top?.br)! * (num(top?.br)! <= 1 ? 100 : 1),
+      lockedPct: null, // CoinGecko does not report the LP locked or burned share
+      burnedPct: null,
       launchpad: pools.length > 0 && pools.every((p) => LAUNCHPADS.test(String(p.exn ?? ""))),
     },
     holders: {
-      available: (raw.holders ?? []).length > 0,
-      sampled: (raw.holders ?? []).length,
-      top10Pct: sum(people.slice(0, 10)),
-      topWalletPct: people[0]?.pct ?? 0,
-      bundlerPct: tagged("tag_initial_bundler"),
-      sniperPct: tagged("tag_sniper"),
-      botPct: tagged("tag_bot"),
-      devPct: tagged("tag_dev"),
-      cluster,
+      available: holdersAvailable,
+      sampled: h?.count ?? 0,
+      top10Pct: h?.top10Pct ?? 0,
+      topWalletPct: 0, // CoinGecko gives the top-10 band, not a single wallet's share
+      bundlerPct: 0, // no bundler, sniper or bot tagging on this source
+      sniperPct: 0,
+      botPct: 0,
+      devPct: info?.developerPct ?? 0,
+      cluster: null, // no funding-source graph on this source
     },
     activity1h: h1
       ? {
-          buys: num(h1.nb) ?? 0,
-          sells: num(h1.ns) ?? 0,
-          buyers: num(h1.but) ?? 0,
-          sellers: num(h1.sut) ?? 0,
-          traders: num(h1.ut) ?? 0,
-          volumeUsd: num(h1.vu) ?? 0,
-          priceChangePct: (num(h1.pc) ?? 0) * 100,
+          buys: h1.nb,
+          sells: h1.ns,
+          buyers: h1.but,
+          sellers: h1.sut,
+          traders: h1.ut,
+          volumeUsd: h1.vu,
+          priceChangePct: h1.pc * 100,
         }
       : null,
-    links: { website: t.web || undefined, twitter: t.tw || undefined, telegram: t.tg || undefined },
-    cexCount: Array.isArray(t.cexs) ? t.cexs.length : 0,
+    links: { website: info?.websites?.[0] || undefined, twitter: info?.twitter || undefined, telegram: info?.telegram || undefined },
+    cexCount: 0,
   };
 }
 
-// Fetch the four calls. A call the plan refuses is recorded as missing, not fatal.
-export async function buildCertificate(cmc: Cmc, chain: Chain, address: string, pre?: { token: any; receipt: Receipt }): Promise<Certificate> {
+// Fetch the three calls. A call that fails is recorded as missing, not fatal.
+export async function buildCertificate(cg: Cg, chain: Chain, address: string, pre?: { token: DexToken; receipts: Receipt[] }): Promise<Certificate> {
   const receipts: Receipt[] = [];
   const missing: string[] = [];
-  const attempt = async <T>(name: string, fn: () => Promise<{ data: T; receipt: Receipt }>): Promise<T | undefined> => {
+  const attempt = async <T>(name: string, fn: () => Promise<{ data: T; receipts: Receipt[] }>): Promise<T | undefined> => {
     try {
-      const { data, receipt } = await fn();
-      receipts.push(receipt);
+      const { data, receipts: rs } = await fn();
+      receipts.push(...rs);
       return data;
     } catch (e) {
-      if (e instanceof CmcError) {
+      if (e instanceof CgError) {
         receipts.push(e.receipt);
-        missing.push(`${name} (${e.receipt.errorCode})`);
+        missing.push(`${name} (HTTP ${e.receipt.http})`);
         return undefined;
       }
       throw e;
     }
   };
 
-  // The collector already fetched token detail to check the age; reuse it.
-  if (pre) receipts.push(pre.receipt);
-  const token = pre?.token ?? (await attempt<any>("token", () => cmc.get("/v1/dex/token", { platform: chain.platform, address })));
-  if (!token) throw new Error(`CMC has no DEX token record for ${address} on ${chain.label}`);
-  const security = await attempt<any>("security", () => cmc.get("/v1/dex/security/detail", { platformName: chain.platform, address }));
-  const pools = await attempt<any[]>("pools", () => cmc.get("/v1/dex/token/pools", { platform: chain.platform, address }));
-  const holders = await attempt<any>("holders", () => cmc.post("/v1/dex/holders/list", { platform: chain.platform, tokenAddress: address, tag: "tag_all" }));
+  // The collector already fetched the token record to check the age; reuse it.
+  if (pre) receipts.push(...pre.receipts);
+  const token = pre?.token ?? (await attempt<DexToken>("token", () => tokenDetail(cg, chain, address)));
+  if (!token) throw new Error(`CoinGecko has no record for ${address} on ${chain.label}`);
+  const pools = await attempt<DexPool[]>("pools", () => tokenPools(cg, chain, address));
+  const info = await attempt<TokenInfo>("info", () => tokenInfo(cg, chain, address));
 
   return {
-    facts: factsFrom(chain, address, { token, security, pools: pools ?? [], holders: holders?.holders ?? [] }),
+    facts: factsFrom(chain, address, { token, pools: pools ?? [], info }),
     receipts,
     missing,
   };

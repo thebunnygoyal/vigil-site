@@ -1,7 +1,7 @@
 // Certify a token, store it, and grade it later.
 
-import type { Cmc, Receipt } from "./cmc.ts";
-import { CmcError } from "./cmc.ts";
+import type { Cg, Receipt, DexToken } from "./coingecko.ts";
+import { CgError, tokenDetail } from "./coingecko.ts";
 import type { Chain } from "./chains.ts";
 import { type DB, saveReceipt } from "./db.ts";
 import { buildCertificate, type Facts } from "./certificate.ts";
@@ -34,8 +34,8 @@ export interface Stored {
   missing: string[];
 }
 
-export async function certify(cmc: Cmc, db: DB, chain: Chain, address: string, source: "live" | "check", pre?: { token: any; receipt: Receipt }): Promise<Stored> {
-  const cert = await buildCertificate(cmc, chain, address, pre);
+export async function certify(cg: Cg, db: DB, chain: Chain, address: string, source: "live" | "check", pre?: { token: DexToken; receipts: Receipt[] }): Promise<Stored> {
+  const cert = await buildCertificate(cg, chain, address, pre);
   for (const r of cert.receipts) saveReceipt(db, r);
   const judgement = judge(cert.facts);
   const f = cert.facts;
@@ -75,7 +75,7 @@ interface DueRow {
 }
 
 // Run every follow-up check that has come due. Each costs one token-detail call.
-export async function gradeDue(cmc: Cmc, db: DB, chains: Record<string, Chain>, maxCalls: number, now = Date.now()): Promise<number> {
+export async function gradeDue(cg: Cg, db: DB, chains: Record<string, Chain>, maxCalls: number, now = Date.now()): Promise<number> {
   let calls = 0;
   for (const h of HORIZONS) {
     if (calls >= maxCalls) break;
@@ -94,15 +94,15 @@ export async function gradeDue(cmc: Cmc, db: DB, chains: Record<string, Chain>, 
       let cur: { price: number | null; liq: number | null; mcap: number | null } | null = null;
       let receiptId: string | null = null;
       try {
-        const { data, receipt } = await cmc.get<any>("/v1/dex/token", { platform: chain.platform, address: row.address });
-        saveReceipt(db, receipt);
-        receiptId = receipt.id;
+        const { data, receipts } = await tokenDetail(cg, chain, row.address);
+        for (const r of receipts) saveReceipt(db, r);
+        receiptId = receipts[receipts.length - 1].id;
         cur = data ? { price: num(data.p), liq: num(data.liqUsd), mcap: num(data.mcap) } : null;
       } catch (e) {
-        if (!(e instanceof CmcError)) throw e;
+        if (!(e instanceof CgError)) throw e;
         saveReceipt(db, e.receipt);
         receiptId = e.receipt.id;
-        if (e.planLocked || e.receipt.http >= 500 || e.receipt.errorCode === "1008") continue; // try again later
+        if (e.rateLimited || e.receipt.http >= 500) continue; // try again later
       }
       const launchpad = Boolean(JSON.parse(row.facts)?.pool?.launchpad);
       const status = outcomeOf({ price: row.price0, liq: row.liq0, launchpad }, cur);

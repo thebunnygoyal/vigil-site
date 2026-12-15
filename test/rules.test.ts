@@ -8,8 +8,8 @@ import { judge, RULES, ruleFor } from "../src/verdict.ts";
 import { CHAINS } from "../src/chains.ts";
 
 const fx = (n: string) => JSON.parse(readFileSync(new URL(`./fixtures/${n}.json`, import.meta.url), "utf8")).data;
-const base = (): Facts =>
-  factsFrom(CHAINS.solana, "7DkL5AMjGRgriAtiZALaa96V9E3KF8EFdc9dk3Y6pump", { token: fx("sol_token"), security: fx("sol_security"), pools: fx("sol_pools"), holders: fx("sol_holders").holders });
+// One real CoinGecko read, then every branch of the engine is pushed by hand.
+const base = (): Facts => factsFrom(CHAINS.solana, "JUPyiwrYJFskUPiHa7hkeR8VUtAeFoSYbKedZNsDvCN", fx("cg_mature"));
 
 // Push the facts through every branch of the engine.
 const variants: ((f: Facts) => void)[] = [
@@ -34,6 +34,11 @@ const variants: ((f: Facts) => void)[] = [
   (f) => (f.links = {}),
   (f) => ((f.cexCount = 3), (f.holders = { ...f.holders, top10Pct: 70, topWalletPct: 30 })),
   (f) => ((f.holders = { ...f.holders, top10Pct: 12, topWalletPct: 3, bundlerPct: 0, sniperPct: 0, devPct: 0, cluster: null }), (f.security = { ...f.security, items: [] })),
+  // the source answered but published no contract fields at all
+  (f) => (f.security = { ...f.security, items: [], display: {} }),
+  // would be GREEN, but the contract fields are missing, so it is held at AMBER
+  (f) => ((f.security = { ...f.security, items: [], display: {} }), (f.holders = { ...f.holders, top10Pct: 12, topWalletPct: 3, bundlerPct: 0, sniperPct: 0, devPct: 0, cluster: null }), (f.liqUsd = 250_000), (f.pool = { ...f.pool, launchpad: true, dex: "pump-fun" }), (f.activity1h = { buys: 40, sells: 30, buyers: 25, sellers: 20, traders: 60, volumeUsd: 90_000, priceChangePct: 12 })),
+  (f) => (f.pool = { ...f.pool, launchpad: true, dex: "pump-fun" }),
 ];
 
 test("every reason judge() can give is in the rule catalog", () => {

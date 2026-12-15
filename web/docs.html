@@ -6,7 +6,8 @@
 <title>Docs and API · Vigil</title>
 <meta name="description" content="How Vigil tags new DEX tokens, every rule it runs, how it grades itself, and a free read API for bots and dashboards.">
 <meta property="og:title" content="Vigil: docs and API">
-<meta property="og:description" content="Every rule, every outcome definition, and a free JSON API for new-token tags built on the CoinMarketCap DEX API.">
+<meta property="og:description" content="Every rule, every outcome definition, and a free JSON API for new-token tags built on the CoinGecko DEX API.">
+<meta property="og:image" content="http://localhost:8787/assets/og.png">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
 <script>document.documentElement.dataset.theme = localStorage.getItem("dz.theme") ?? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");</script>
@@ -34,23 +35,23 @@
   <main class="doc">
     <header class="doc-head">
       <h1>Docs and API</h1>
-      <p class="lede">Everything Vigil decides is written down here: the rules it runs, how it grades itself afterwards, and a read API that is free to call and never spends CoinMarketCap credits.</p>
+      <p class="lede">Everything Vigil decides is written down here: the rules it runs, how it grades itself afterwards, and a read API that is free to call and never spends CoinGecko credits.</p>
     </header>
 
     <section id="tags">
       <h2>What a tag means</h2>
-      <p>Every token gets one of three tags when Vigil first looks at it, usually within minutes of launch. The tag is a statement about what CoinMarketCap's data showed at that moment, not a price prediction.</p>
+      <p>Every token gets one of three tags when Vigil first looks at it, usually within minutes of launch. The tag is a statement about what CoinGecko's data showed at that moment, not a price prediction.</p>
       <div class="verdicts" id="verdicts"><div class="skeleton" style="height:160px"></div></div>
     </section>
 
     <section id="pipeline">
       <h2>How a tag is made</h2>
-      <p>The collector runs once a minute on a single CoinMarketCap key and stays inside a daily credit budget, so it can run all month on the plan it has.</p>
+      <p>The collector runs once a minute on a single CoinGecko key, spaces its calls to stay inside the plan's rate limit, and stays inside a daily call budget so it can run all month.</p>
       <ol class="steps">
         <li><b>Find launches.</b> Read the latest swaps on the chain (<code>dex/tokens/transactions</code>, 1 credit) and collect token addresses not seen before.</li>
         <li><b>Check the age.</b> Read token detail (<code>dex/token</code>, 1 credit). Anything over 6 hours old, or already under $1,000 of liquidity, is set aside and never tagged.</li>
         <li><b>Read three more sources.</b> The security scan (<code>dex/security/detail</code>), the pools (<code>dex/token/pools</code>) and the top 100 holders with their tags and funding sources (<code>dex/holders/list</code>). One credit each.</li>
-        <li><b>Run the rules.</b> Each rule adds risk points or stops the token outright. The total decides the tag. Every reason names the CMC field it came from.</li>
+        <li><b>Run the rules.</b> Each rule adds risk points or stops the token outright. The total decides the tag. Every reason names the CoinGecko field it came from.</li>
         <li><b>Check back.</b> At 1, 6, 24 and 72 hours, read token detail again (1 credit each) and record whether the token is alive, died, rugged or vanished.</li>
       </ol>
       <p class="small muted">Every response, refusals included, is stored as a receipt with a hash of the request and body. Any number on any certificate opens to the raw response it came from.</p>
@@ -69,7 +70,7 @@
         <div><dt><span class="chip ALIVE">Alive</span></dt><dd>None of the below.</dd></div>
         <div><dt><span class="chip DIED">Died</span></dt><dd>Price down 80% or more since the tag, or liquidity under $1,000.</dd></div>
         <div><dt><span class="chip RUGGED">Rugged</span></dt><dd>A pool the creator controls lost 90% or more of its liquidity. Launchpad bonding curves cannot be pulled by the creator, so they are never graded Rugged.</dd></div>
-        <div><dt><span class="chip VANISHED">Vanished</span></dt><dd>CoinMarketCap no longer returns the token at all.</dd></div>
+        <div><dt><span class="chip VANISHED">Vanished</span></dt><dd>CoinGecko no longer returns the token at all.</dd></div>
       </dl>
       <ul class="plain">
         <li><b>Only collector tags count.</b> Tokens tagged on request are shown, but kept off the scoreboard, so nobody can pad it.</li>
@@ -82,7 +83,7 @@
 
     <section id="api">
       <h2>API</h2>
-      <p>Plain JSON over HTTPS. No key, no sign-up, CORS open for GET. Responses are cached at the edge for 15 seconds. Reading never calls CoinMarketCap; only <code>POST /api/check</code> spends credits.</p>
+      <p>Plain JSON over HTTPS. No key, no sign-up, CORS open for GET. Responses are cached at the edge for 15 seconds. Reading never calls CoinGecko; only <code>POST /api/check</code> makes live calls.</p>
       <div class="base"><span class="faint small">Base URL</span><code id="base"></code><button type="button" class="icon-btn" data-copy="" id="base-copy">Copy</button></div>
       <div id="endpoints"></div>
     </section>
@@ -102,27 +103,16 @@
       <h2>Limits</h2>
       <ul class="plain">
         <li><b>Solana only, for now.</b> The code reads BSC, Base and Ethereum too; the collector watches Solana to keep inside one key's monthly credits. Tagging on request works on all four.</li>
-        <li><b>Too early is not clean.</b> When CMC has not scanned a contract or indexed its holders yet, a token can be Amber at best, never Green.</li>
+        <li><b>Too early is not clean.</b> When CoinGecko has not scanned a contract or indexed its holders yet, a token can be Amber at best, never Green.</li>
         <li><b>Rules, not a model.</b> Thresholds are fixed by hand and every one is listed above. The scoreboard is how they get judged.</li>
         <li><b>Most new tokens die.</b> The tags do not pick winners. They cut how often you hold a dead one, and the scoreboard shows by how much.</li>
-        <li><b>Not financial advice.</b> Vigil is an independent project, not affiliated with CoinMarketCap.</li>
+        <li><b>Not financial advice.</b> Vigil is an independent project, not affiliated with CoinGecko.</li>
       </ul>
     </section>
+    <p class="small faint" style="margin:28px 0 0"><b>Data by Coingecko API.</b> Every number on this page and in this API comes from CoinGecko.</p>
   </main>
 </div>
 
-  <footer class="site-foot">
-    <div class="foot-links" aria-label="Vigil elsewhere">
-      <!-- X, Telegram and Discord have no account yet. Fill href and drop the
-           hidden attribute when they exist. Nothing else has to change. -->
-      <a class="fl" href="" aria-label="Vigil on X" title="Vigil on X" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.5 3h3.1l-6.8 7.8L21.8 21h-6.3l-4.9-6.4L4.9 21H1.8l7.3-8.3L2.2 3h6.4l4.4 5.8L17.5 3zm-1.1 16.1h1.7L7.7 4.8H5.9l10.5 14.3z"/></svg></a>
-      <a class="fl" href="" aria-label="Vigil on Telegram" title="Vigil on Telegram" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M21.9 4.6c.2-.9-.7-1.6-1.5-1.3L2.9 10.1c-1 .4-.9 1.8.1 2.1l4.4 1.3 1.7 5.1c.2.7 1.1.9 1.6.3l2.3-2.4 4.4 3.2c.6.5 1.5.1 1.7-.6l2.8-14.5zM8.9 12.9l8.4-5.2-6.8 6.4-.3 3.1-1.3-4.3z"/></svg></a>
-      <a class="fl" href="" aria-label="Vigil on Discord" title="Vigil on Discord" hidden><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.3 5.3A16.9 16.9 0 0 0 15 4l-.2.4c1.5.4 2.2.9 2.9 1.4a13.6 13.6 0 0 0-11.4 0c.7-.5 1.5-1 2.9-1.4L9 4a16.9 16.9 0 0 0-4.3 1.3C2.1 9 1.4 12.6 1.7 16.2A17 17 0 0 0 6.9 19l.6-1.1c-.8-.3-1.5-.7-2.1-1.2l.5-.4a12.1 12.1 0 0 0 10.2 0l.5.4c-.6.5-1.3.9-2.1 1.2l.6 1.1a17 17 0 0 0 5.2-2.8c.4-4.2-.6-7.8-2.5-10.9zM8.9 14.3c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2zm6.2 0c-1 0-1.8-.9-1.8-2s.8-2 1.8-2 1.9.9 1.8 2c0 1.1-.8 2-1.8 2z"/></svg></a>
-      <a class="fl wide" href="https://docs.google.com/presentation/d/1-wf8fd91ByuRq7r7Qun4LAswmfYtUFR_DgPYUNUTEZk/edit" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M9 20h6"/></svg>Pitch deck</a>
-      <!-- The demo video has no file yet. Put the URL in and drop hidden. -->
-      <a class="fl wide" href="" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M10.5 9.5l4.5 2.5-4.5 2.5z"/></svg>Demo video</a>
-    </div>
-  </footer>
 <script type="module" src="/assets/docs.js"></script>
 </body>
 </html>

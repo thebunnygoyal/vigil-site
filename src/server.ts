@@ -2,7 +2,7 @@
 //
 //   GET  /api/feed                     latest birth certificates
 //   GET  /api/token/:chain/:address    one certificate with its checks and receipts
-//   GET  /api/receipt/:id              the raw CMC response behind a number
+//   GET  /api/receipt/:id              the raw CoinGecko response behind a number
 //   GET  /api/scoreboard               how the calls turned out
 //   GET  /api/events?since=ms          new tags and grades since a moment (live wire)
 //   GET  /api/lookup/:chain/:address   the stored tag, compact, for bots (0 credits)
@@ -19,7 +19,7 @@ import { createServer, type IncomingMessage, type ServerResponse } from "node:ht
 import { readFile } from "node:fs/promises";
 import { extname, join, normalize } from "node:path";
 import { openDb, saveReceipt, creditsSince } from "./db.ts";
-import { Cmc } from "./cmc.ts";
+import { Cg } from "./coingecko.ts";
 import { CHAINS, chainOf } from "./chains.ts";
 import { certify } from "./pipeline.ts";
 import { scoreboard } from "./scoreboard.ts";
@@ -29,10 +29,10 @@ import { RULEBOOK } from "./verdict.ts";
 import { badgeSvg, atomFeed, exportCsv, certLink, type TagRow } from "./publish.ts";
 import { forensicsOf, autopsyList, study } from "./forensics.ts";
 import { weatherAt, latestWeather, weatherHistory, moodStudy } from "./weather.ts";
-import { cmcMap } from "./cmcmap.ts";
+import { sourceMap } from "./sources.ts";
 
 const db = openDb();
-const cmc = process.env.CMC_API_KEY ? new Cmc({ onReceipt: (r) => saveReceipt(db, r) }) : null;
+const cg = process.env.CG_API_KEY ? new Cg({ onReceipt: (r) => saveReceipt(db, r) }) : null;
 const PORT = Number(process.env.PORT ?? 8787);
 const WEB = new URL("../web/", import.meta.url).pathname;
 const DAILY = Number(process.env.DAILY_CREDITS ?? 2500);
@@ -44,9 +44,9 @@ let checkSpent = 0; // credits spent by on-demand checks today
 // The key's plan and usage (/v1/key/info costs 0 credits), cached for 10 minutes.
 let plan: KeyInfo | null = null;
 async function planInfo() {
-  if (cmc && (!plan || Date.now() - plan.fetchedAt > 10 * 60_000)) {
+  if (cg && (!plan || Date.now() - plan.fetchedAt > 10 * 60_000)) {
     try {
-      plan = await keyInfo(cmc);
+      plan = keyInfo(db);
     } catch {}
   }
   if (!plan) return null;
@@ -143,7 +143,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
   }
   if (req.method === "GET" && p[1] === "study") return json(res, 200, { ...study(db), mood: moodStudy(db) });
   if (req.method === "GET" && p[1] === "weather") return json(res, 200, { latest: latestWeather(db), history: weatherHistory(db, Math.min(24 * 31, Number(url.searchParams.get("hours") ?? 72))) });
-  if (req.method === "GET" && p[1] === "cmc") return json(res, 200, cmcMap(db));
+  if (req.method === "GET" && p[1] === "sources") return json(res, 200, sourceMap(db));
   if (req.method === "GET" && p[1] === "events") {
     const now = Date.now();
     const since = Math.max(now - 24 * 3_600_000, Number(url.searchParams.get("since")) || now - 3_600_000);
@@ -230,7 +230,7 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
     return json(res, 200, { ...scoreboard(db), creditsToday: creditsSince(db, dayStart) });
   }
   if (req.method === "POST" && p[1] === "check") {
-    if (!cmc) return json(res, 503, { error: "this server has no CMC key configured" });
+    if (!cg) return json(res, 503, { error: "this server has no CoinGecko key configured" });
     const { chain, address } = await body(req);
     const ip = String(req.headers["x-forwarded-for"] ?? req.socket.remoteAddress ?? "?").split(",")[0];
     if (limited(ip)) return json(res, 429, { error: "slow down: 6 checks per 10 minutes" });
@@ -246,11 +246,11 @@ async function api(req: IncomingMessage, res: ServerResponse, url: URL) {
     const addr = String(address ?? "").trim();
     if (!ADDR.test(addr)) return json(res, 400, { error: "that does not look like a token address" });
     try {
-      const before = cmc.creditsSpent;
+      const before = cg.creditsSpent;
       try {
-        await certify(cmc, db, c, addr, "check");
+        await certify(cg, db, c, addr, "check");
       } finally {
-        checkSpent += cmc.creditsSpent - before;
+        checkSpent += cg.creditsSpent - before;
       }
       const t = db.prepare(`SELECT * FROM tokens WHERE chain=? AND address=?`).get(c.key, addr) as any;
       return json(res, 200, row2token(t));

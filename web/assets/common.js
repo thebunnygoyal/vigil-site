@@ -162,7 +162,7 @@ export const MARK = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h1
 
 const KIND = { hard: "Hard stop", risk: "Risk", info: "Note", ok: "Checked" };
 
-// The full certificate: tag, reasons with their CMC fields, facts, follow-ups, receipts.
+// The full certificate: tag, reasons with their CoinGecko fields, facts, follow-ups, receipts.
 export function certificate(t) {
   const f = t.facts ?? {};
   const h = f.holders ?? {};
@@ -177,7 +177,7 @@ export function certificate(t) {
     fact("Price", esc(usd(t.price0))),
     fact("Pool", esc(p.dex ?? "–")),
     fact("LP locked or burned", esc(p.launchpad ? "Launchpad curve" : p.lockedPct == null && p.burnedPct == null ? "unknown" : pc((p.lockedPct ?? 0) + (p.burnedPct ?? 0)))),
-    fact("CMC security level", esc(f.security?.level ?? "–")),
+    fact("Contract checks", esc(f.security?.display ? Object.entries(f.security.display).map(([k, v]) => `${k.replace("Status", "")}: ${v}`).join(", ") : "–")),
     fact("Top 10 holders", esc(pc(h.top10Pct))),
     fact("Largest wallet", esc(pc(h.topWalletPct))),
     fact("Launch bundlers", esc(pc(h.bundlerPct))),
@@ -198,16 +198,16 @@ export function certificate(t) {
     <div class="side">${tag(t, { link: false, swing: true })}</div>
     <div>
       <section><h3>Why it got this tag</h3><ul class="reasons">${(t.reasons ?? []).map((r) => `<li><span class="k ${esc(r.kind)}">${esc(KIND[r.kind] ?? r.kind)}${r.points ? ` +${esc(r.points)}` : ""}</span><span>${esc(r.text)}<span class="f">${esc(r.field)}</span></span></li>`).join("")}</ul></section>
-      <section><h3>What CoinMarketCap reported at the time</h3><dl class="facts">${facts}</dl></section>
+      <section><h3>What CoinGecko reported at the time</h3><dl class="facts">${facts}</dl></section>
       ${t.weather ? marketAt(t) : ""}
       <section><h3>What happened next</h3>${lifeChart(t)}<ol class="timeline">${timeline}</ol>${t.source === "check" ? '<p class="small muted" style="margin:12px 0 0">Tagged on request, so it is not graded on the public scoreboard.</p>' : ""}</section>
       ${t.forensics ? autopsy(t) : ""}
-      <section><h3>Receipts</h3><p class="small muted">Every number above came from one of these CoinMarketCap responses. Open one to see the raw body.</p><div class="rcpts">${rc}</div>
+      <section><h3>Receipts</h3><p class="small muted">Every number above came from one of these CoinGecko responses. Open one to see the raw body.</p><div class="rcpts">${rc}</div>
         <p class="small muted" style="margin:14px 0 0">${esc(t.chain)} <code>${esc(t.address)}</code>${t.explorer ? ` · <a href="${esc(t.explorer)}" target="_blank" rel="noopener">View on explorer</a>` : ""}</p></section>
     </div></div>`;
 }
 
-// Click any [data-receipt] to see the raw CoinMarketCap response.
+// Click any [data-receipt] to see the raw CoinGecko response.
 export function wireReceipts(root = document) {
   let dlg = document.querySelector("dialog.receipt");
   if (!dlg) {
@@ -392,7 +392,7 @@ export const theme = {
   toggle() { theme.set(theme.get() === "dark" ? "light" : "dark"); },
 };
 
-/* ---------- Market at tag time and the autopsy: both read from CoinMarketCap ---------- */
+/* ---------- Market at tag time and the autopsy: both read from CoinGecko ---------- */
 export const moodClass = (label) => (label ?? "").toLowerCase().replace(/\s+/g, "-");
 export function fngDial(v, size = 64) {
   const r = size / 2 - 5, c = size / 2, a0 = Math.PI, a = Math.PI * (1 - Math.max(0, Math.min(100, v ?? 0)) / 100);
@@ -408,7 +408,7 @@ export function marketAt(t) {
     w.mcap != null ? `<div><dt>Crypto market cap</dt><dd class="num">${esc(usd(w.mcap))}</dd></div>` : "",
     w.btcDom != null ? `<div><dt>BTC dominance</dt><dd class="num">${esc(w.btcDom.toFixed(1))}%</dd></div>` : "",
   ].join("");
-  return `<section><h3>The market when it was tagged</h3><p class="small muted">CoinMarketCap's Fear and Greed index${w.kind === "daily" ? " for that day" : " that hour"}${w.alt != null ? ", altcoin season index, global metrics and SOL quote" : ""}. A token that falls with the whole market is not the same as one that falls alone.</p>
+  return `<section><h3>The market when it was tagged</h3><p class="small muted">CoinGecko's Fear and Greed index${w.kind === "daily" ? " for that day" : " that hour"}${w.alt != null ? ", altcoin season index, global metrics and SOL quote" : ""}. A token that falls with the whole market is not the same as one that falls alone.</p>
     <dl class="market">${bits}</dl><div class="rcpts">${(w.receipts ?? []).map((id) => `<button class="rcpt" data-receipt="${esc(id)}">${esc(id)}</button>`).join("")}</div></section>`;
 }
 const link = (tpl, v, text) => (tpl && v ? `<a href="${esc(tpl.replace("%s", v))}" target="_blank" rel="noopener">${text}</a>` : text);
@@ -461,15 +461,6 @@ export function autopsy(t) {
     ${L.events.length ? autopsyChart(t) : ""}
     <dl class="facts">${facts}</dl>
     ${rows ? `<div class="table-wrap"><table class="t compact"><thead><tr><th>After launch</th><th>Event</th><th class="r">USD</th><th>Venue</th><th>Wallet</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>${L.events.length > 12 ? `<p class="small faint">${int(L.events.length - 12)} more events in the receipt.</p>` : ""}` : ""}
-    <p class="small muted" style="margin:12px 0 6px">Read from CoinMarketCap's liquidity changes, the creator's own swaps (transactions filtered by maker), the creator's holding and the holder count${f.missing?.length ? `. Not available: ${esc(f.missing.join(", "))}` : ""}.</p>
+    <p class="small muted" style="margin:12px 0 6px">Read from CoinGecko's liquidity changes, the creator's own swaps (transactions filtered by maker), the creator's holding and the holder count${f.missing?.length ? `. Not available: ${esc(f.missing.join(", "))}` : ""}.</p>
     <div class="rcpts">${(f.receipts ?? []).map((r) => `<button class="rcpt" data-receipt="${esc(r.id)}">${esc(r.id)}<span>${esc(r.endpoint.replace("/v1/dex/", ""))}</span></button>`).join("")}</div></section>`;
-}
-
-// Vercel Web Analytics. Turned on for the project on 15 December 2026; this is
-// the only line the site has to add. No cookies, no personal data.
-{
-  const s = document.createElement("script");
-  s.defer = true;
-  s.src = "/_vercel/insights/script.js";
-  document.head.appendChild(s);
 }

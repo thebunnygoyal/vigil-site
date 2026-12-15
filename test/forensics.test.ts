@@ -23,7 +23,7 @@ test("4CHAN: the creator added liquidity at launch and pulled it 13.5 minutes la
   assert.deepEqual(f.missing, []);
 });
 
-test("PushCoin: no pull, the creator sold, and CMC returns no position once they hold none", () => {
+test("PushCoin: no pull, the creator sold, and CoinGecko returns no position once they hold none", () => {
   const f = analyse(
     { lc: fx("forensic_push_lc"), swaps: fx("forensic_push_devsw"), dev: fx("forensic_push_dev"), count: fx("forensic_push_hc") },
     { creator: "EGGuvXireJ5CVbpBpkAFNFeo3x9yBG16P6ztQGcrYP9n", bornAt: 1796580473000, certAt: 1796581128383 },
@@ -44,7 +44,7 @@ test("missing responses are named, never guessed", () => {
   assert.equal(QUESTIONS.find((q) => q.id === "creator_pulled")!.test(f), null);
 });
 
-test("weather reads the four CMC responses", () => {
+test("weather reads the four CoinGecko responses", () => {
   const sol = fx("weather_sol");
   const w = readWeather({ fng: fx("weather_fng"), alt: fx("weather_alt"), global: fx("weather_global"), sol: { SOL: sol.SOL } }, 1);
   assert.equal(w.fng, 3);

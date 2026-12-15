@@ -1,5 +1,5 @@
 // Autopsies: how a token's first hours actually went, rebuilt from four
-// CoinMarketCap calls made after its 1-hour check.
+// CoinGecko calls made after its 1-hour check.
 //
 //   liquidity-change/list            every add and remove of liquidity, with USD, wallet and transaction
 //   tokens/transactions?maker=       the creator's own buys and sells
@@ -10,8 +10,8 @@
 // real ones in test/fixtures. Every number it produces keeps the transaction
 // hash it came from.
 
-import type { Cmc, Receipt } from "./cmc.ts";
-import { CmcError } from "./cmc.ts";
+import type { Cg, Receipt } from "./coingecko.ts";
+import { CgError, poolTrades, tokenInfo } from "./coingecko.ts";
 import type { Chain } from "./chains.ts";
 import { type DB, saveReceipt } from "./db.ts";
 import { wilson } from "./scoreboard.ts";
@@ -30,7 +30,7 @@ export interface Forensics {
   creator_: {
     buys: number; sells: number; buyUsd: number; sellUsd: number;
     firstSellMin: number | null; soldBeforeTag: boolean; soldBeforeTagUsd: number;
-    holdsPct: number | null; // null: CMC returned no position, so the creator holds none
+    holdsPct: number | null; // null: CoinGecko returned no position, so the creator holds none
     net: number; // what the creator took out minus what they put in, liquidity and swaps together
     swapsTruncated: boolean;
   } | null;
@@ -113,34 +113,42 @@ function headlineOf(liq: Forensics["liquidity"], pull: Forensics["pull"], c: For
 
 /* ---------- Calls ---------- */
 
-export interface Target { chain: string; address: string; bornAt: number | null; certAt: number; creator: string | null }
+export interface Target { chain: string; address: string; bornAt: number | null; certAt: number; creator: string | null; pool: string | null; liq0: number | null }
 
-export async function fetchRaw(cmc: Cmc, chain: Chain, t: Target): Promise<{ raw: Raw; receipts: Receipt[] }> {
+export async function fetchRaw(cg: Cg, chain: Chain, t: Target): Promise<{ raw: Raw; receipts: Receipt[] }> {
   const receipts: Receipt[] = [];
-  const attempt = async (fn: () => Promise<{ data: any; receipt: Receipt }>) => {
+  const attempt = async (fn: () => Promise<{ data: any; receipts: Receipt[] }>) => {
     try {
       const r = await fn();
-      receipts.push(r.receipt);
+      receipts.push(...r.receipts);
       return r.data;
     } catch (e) {
-      if (e instanceof CmcError) { receipts.push(e.receipt); return null; }
+      if (e instanceof CgError) { receipts.push(e.receipt); return null; }
       throw e;
     }
   };
-  const lc = await attempt(() => cmc.get("/v1/dex/liquidity-change/list", { platform: chain.platform, address: t.address, limit: 50, sortType: "asc" }));
-  const swaps = t.creator ? await attempt(() => cmc.get("/v1/dex/tokens/transactions", { platform: chain.platform, address: t.address, maker: t.creator!, limit: 50 })) : null;
-  const dev = t.creator ? await attempt(() => cmc.post("/v1/dex/holders/detail", { platform: chain.platform, tokenAddress: t.address, walletAddress: t.creator, tag: "tag_all" })) : null;
-  const count = await attempt(() => cmc.get("/v1/dex/holders/count", { platform: chain.platform, tokenAddress: t.address }));
+  // CoinGecko publishes no liquidity add/remove feed, so there are no events to
+  // read. The reserve at the tag and the reserve now are compared instead, and
+  // no transaction is invented.
+  const lc = null;
+  const tape = t.pool ? await attempt(() => poolTrades(cg, chain, t.pool!)) : null;
+  const info = await attempt(() => tokenInfo(cg, chain, t.address));
+  const creator = t.creator?.toLowerCase() ?? null;
+  const swaps = tape
+    ? { swaps: tape.filter((x: any) => creator && String(x.maker).toLowerCase() === creator).map((x: any) => ({ ts: x.at, tp: x.kind, v: x.usd, tx: x.tx, ma: x.maker })) }
+    : null;
+  const dev = info && info.developerPct != null ? { percent: info.developerPct } : null;
+  const count = info?.holders?.count != null ? { count: info.holders.count } : null;
   return { raw: { lc, swaps, dev, count }, receipts };
 }
 
 // Autopsy tokens that have had their 1-hour check: rugs first, then deaths,
 // then survivors (the study needs a comparison group). Newest first within each.
-export async function runForensics(cmc: Cmc, db: DB, chains: Record<string, Chain>, maxTokens: number, status?: string): Promise<number> {
+export async function runForensics(cg: Cg, db: DB, chains: Record<string, Chain>, maxTokens: number, status?: string): Promise<number> {
   if (maxTokens <= 0) return 0;
   const rows = db
     .prepare(
-      `SELECT t.chain, t.address, t.born_at, t.cert_at, t.facts, c.status FROM tokens t
+      `SELECT t.chain, t.address, t.born_at, t.cert_at, t.facts, t.liq0, c.status FROM tokens t
        JOIN checks c ON c.chain=t.chain AND c.address=t.address AND c.label='1h'
        WHERE t.source='live' AND COALESCE(t.liq0,0) >= 1000
          AND NOT EXISTS (SELECT 1 FROM forensics f WHERE f.chain=t.chain AND f.address=t.address)
@@ -152,8 +160,9 @@ export async function runForensics(cmc: Cmc, db: DB, chains: Record<string, Chai
   for (const r of rows) {
     const chain = chains[r.chain];
     if (!chain) continue;
-    const t: Target = { chain: r.chain, address: r.address, bornAt: r.born_at, certAt: r.cert_at, creator: JSON.parse(r.facts)?.creator ?? null };
-    const { raw, receipts } = await fetchRaw(cmc, chain, t);
+    const facts = JSON.parse(r.facts);
+    const t: Target = { chain: r.chain, address: r.address, bornAt: r.born_at, certAt: r.cert_at, creator: facts?.creator ?? null, pool: facts?.pool?.addr ?? null, liq0: r.liq0 ?? null };
+    const { raw, receipts } = await fetchRaw(cg, chain, t);
     for (const x of receipts) saveReceipt(db, x);
     const f = analyse(raw, t);
     db.prepare(`INSERT OR REPLACE INTO forensics (chain, address, at, data, receipt_ids) VALUES (?, ?, ?, ?, ?)`).run(

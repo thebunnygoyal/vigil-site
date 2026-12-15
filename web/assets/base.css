@@ -1,4 +1,4 @@
-/* Vigil design system. CoinMarketCap's palette (blue, up-green, down-red),
+/* Vigil design system. CoinGecko's palette (blue, up-green, down-red),
    light grotesk type, white and pale-grey sections. The one signature object
    is the hanging triage tag. */
 
@@ -364,13 +364,3 @@ code, h1, .mono { overflow-wrap: anywhere; }
 img, svg, video, canvas { max-width: 100%; }
 pre { max-width: 100%; overflow-x: auto; }
 @media (max-width: 600px) { .autopsy table { table-layout: fixed; width: 100%; font-size: 12px; } .autopsy th, .autopsy td { white-space: normal !important; overflow-wrap: anywhere; padding-left: 4px !important; padding-right: 4px !important; } }
-
-/* Footer link row, the shape opengap.xyz/stake uses: one row of icon links
-   above the copyright line. Slots without a URL stay hidden. */
-.site-foot { margin-top: 32px; padding: 0 28px 28px; }
-.foot-links { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 22px; padding-top: 20px; border-top: 1px solid var(--line); }
-.foot-links .fl { display: inline-flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border: 1px solid var(--line); border-radius: 999px; color: var(--ink-2); text-decoration: none; font-size: 13px; line-height: 1; transition: color .15s ease, border-color .15s ease; }
-.foot-links .fl:hover { color: var(--ink); border-color: var(--ink-3); }
-.foot-links .fl svg { width: 16px; height: 16px; display: block; }
-.foot-links .fl[hidden] { display: none; }
-.foot-links .fl:not(.wide) { width: 34px; padding: 0; justify-content: center; }

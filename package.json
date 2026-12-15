@@ -1,7 +1,7 @@
 {
   "name": "vigil",
   "version": "0.1.0",
-  "description": "Every new DEX token gets a birth certificate in its first hour. Then we prove our calls. Built on the CoinMarketCap API.",
+  "description": "Every new DEX token gets a birth certificate in its first hour. Then we prove our calls. Built on the CoinGecko API.",
   "type": "module",
   "private": true,
   "engines": {

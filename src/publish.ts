@@ -3,7 +3,7 @@
 // Every string here comes from the open internet (token names), so each one is
 // escaped for its format, and CSV cells are guarded against formula injection.
 
-export const SITE = (process.env.PUBLIC_URL ?? "https://vigil-site-eight.vercel.app").replace(/\/$/, "");
+export const SITE = (process.env.PUBLIC_URL ?? "http://localhost:8787").replace(/\/$/, "");
 
 export interface TagRow {
   chain: string;
@@ -51,7 +51,7 @@ export function badgeLine(t: TagRow) {
 
 // A 320×56 ticket: the verdict band with its punched hole, then the token and its fate.
 export function badgeSvg(t: TagRow | null) {
-  const W = 320, H = 56, band = 96;
+  const W = 320, H = 64, band = 96;
   const color = t ? COLOR[t.verdict] ?? "#8a94a6" : "#8a94a6";
   const word = t ? WORD[t.verdict] ?? t.verdict : "Untagged";
   const risk = t?.risk != null ? `risk ${t.risk} of 100` : "";
@@ -70,6 +70,7 @@ export function badgeSvg(t: TagRow | null) {
 <text x="${band + 14}" y="25" font-size="15" font-weight="600" fill="#0d1421">${xml(sym)}</text>
 <text x="${band + 14}" y="43" font-size="11.5" fill="#58667e">${xml(line)}</text>
 <text x="${W - 12}" y="18" font-size="9.5" text-anchor="end" fill="#8a94a6">Vigil</text>
+<text x="${band + 14}" y="${H - 7}" font-size="9" fill="#8a94a6">Data by Coingecko API</text>
 </g>
 <rect x="0.5" y="0.5" width="${W - 1}" height="${H - 1}" rx="7.5" fill="none" stroke="#0d1421" stroke-opacity="0.12"/>
 </svg>`;
@@ -84,7 +85,7 @@ export function atomFeed(rows: TagRow[], updated = Date.now()) {
     return `<entry><id>tag:vigil,2026:${xml(t.chain)}/${xml(t.address)}</id><title>${xml(title)}</title><link href="${xml(link)}"/><updated>${new Date(t.certAt).toISOString()}</updated><category term="${xml(t.verdict)}"/><summary>${xml(mainReason(t))}</summary><content type="html">${xml(html)}</content></entry>`;
   };
   return `<?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom"><id>${xml(SITE)}/</id><title>Vigil: new token tags</title><subtitle>Red, Amber or Green for new DEX tokens in their first hours, from CoinMarketCap data.</subtitle><link href="${xml(SITE)}/"/><link rel="self" href="${xml(SITE)}/api/feed.atom"/><updated>${new Date(updated).toISOString()}</updated><author><name>Vigil</name></author>
+<feed xmlns="http://www.w3.org/2005/Atom"><id>${xml(SITE)}/</id><title>Vigil: new token tags</title><subtitle>Red, Amber or Green for new DEX tokens in their first hours, from CoinGecko data.</subtitle><link href="${xml(SITE)}/"/><link rel="self" href="${xml(SITE)}/api/feed.atom"/><updated>${new Date(updated).toISOString()}</updated><author><name>Vigil</name></author>
 ${rows.map(entry).join("\n")}
 </feed>`;
 }

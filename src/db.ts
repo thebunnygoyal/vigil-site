@@ -3,7 +3,7 @@
 import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { dirname } from "node:path";
-import type { Receipt } from "./cmc.ts";
+import type { Receipt } from "./coingecko.ts";
 
 export type DB = DatabaseSync;
 
@@ -41,7 +41,7 @@ export function openDb(path = process.env.DB_PATH ?? "data/vigil.db"): DB {
       price REAL, liq REAL, mcap REAL, status TEXT, receipt_id TEXT,
       PRIMARY KEY (chain, address, label)
     );
-    -- autopsies: a token's first hours rebuilt from CMC after its 1-hour check
+    -- autopsies: a token's first hours rebuilt from CoinGecko after its 1-hour check
     CREATE TABLE IF NOT EXISTS forensics (
       chain TEXT, address TEXT, at INTEGER, data TEXT, receipt_ids TEXT,
       PRIMARY KEY (chain, address)

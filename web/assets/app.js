@@ -20,7 +20,7 @@ document.querySelectorAll("[data-view]").forEach((a) => (a.querySelector(".ic").
 
 const $ = (s, r = document) => r.querySelector(s);
 const view = $("#view");
-const TITLES = { overview: "Overview", live: "Live", registry: "Registry", check: "Tag a token", scoreboard: "Scoreboard", outcomes: "Outcomes", autopsies: "Autopsies", market: "Market", cmc: "Built on CoinMarketCap", receipts: "Receipts", status: "Status", watchlist: "Watchlist" };
+const TITLES = { overview: "Overview", live: "Live", registry: "Registry", check: "Tag a token", scoreboard: "Scoreboard", outcomes: "Outcomes", autopsies: "Autopsies", market: "Market", sources: "Built on CoinGecko", receipts: "Receipts", status: "Status", watchlist: "Watchlist" };
 let timer = null;
 let current = "overview";
 let state = { verdict: "", q: "", offset: 0 };
@@ -181,7 +181,7 @@ async function poll() {
     live.primed = true;
     $("#n-live").textContent = live.unread ? (live.unread > 99 ? "99+" : live.unread) : "";
     if (current === "live") paintLive(tags.length + grades.length > 0);
-    if (current === "cmc") VIEWS.cmc(true);
+    if (current === "sources") VIEWS.sources(true);
   } catch {}
 }
 poll();
@@ -209,7 +209,7 @@ const palQ = $("#pal-q");
 const palList = $("#pal-list");
 const GO = [
   ["Overview", "/app"], ["Live", "/app/live"], ["Registry", "/app/registry"], ["Scoreboard", "/app/scoreboard"], ["Outcomes", "/app/outcomes"],
-  ["Autopsies", "/app/autopsies"], ["Market", "/app/market"], ["Built on CoinMarketCap", "/app/cmc"],
+  ["Autopsies", "/app/autopsies"], ["Market", "/app/market"], ["Built on CoinGecko", "/app/sources"],
   ["Receipts", "/app/receipts"], ["Status", "/app/status"], ["Watchlist", "/app/watchlist"], ["Tag a token", "/app/check"], ["Docs and API", "/docs"],
 ];
 let palItems = [];
@@ -360,7 +360,7 @@ const VIEWS = {
       </div>
       <section class="panel" style="margin-top:16px"><div class="panel-head"><h2>Autopsies as they land</h2><a href="/app/autopsies">The creator study</a></div><ol class="live-grades live-autopsies" id="live-autopsies" aria-live="polite"></ol></section>`;
     paintLive(false);
-    timer = setInterval(() => ($("#live-meta").textContent = live.last ? ` Updated ${ago(live.last)}: this page polls every 15 seconds, the collector reads the tape every minute` : ""), 1000);
+    timer = setInterval(() => ($("#live-meta").textContent = live.last ? ` Updated ${ago(live.last)}, checks every 15 seconds` : ""), 1000);
   },
 
   async overview() {
@@ -376,7 +376,7 @@ const VIEWS = {
     const w = wx?.latest;
     view.innerHTML = `
     ${w || aut.length ? `<div class="ov-strip">
-      ${w ? `<a class="wx-pill ${moodClass(w.fngLabel)}" href="/app/market">${fngDial(w.fng, 44)}<span><b>${esc(w.fng)} ${esc(w.fngLabel)}</b><small>CoinMarketCap Fear and Greed, ${esc(ago(w.at))}</small></span></a>` : ""}
+      ${w && w.fng != null ? `<a class="wx-pill ${moodClass(w.fngLabel)}" href="/app/market">${fngDial(w.fng, 44)}<span><b>${esc(w.fng)} ${esc(w.fngLabel)}</b><small>Fear and Greed, ${esc(ago(w.at))}</small></span></a>` : w ? `<a class="wx-pill" href="/app/market"><span><b>${esc(usd(w.mcap))}</b> <small>market cap, SOL ${esc(usd(w.sol))}, ${esc(ago(w.at))}</small></span></a>` : ""}
       ${aut[0] ? `<button class="aut-pill" data-cert="${esc(aut[0].chain)}:${esc(aut[0].address)}"><span class="faint small">Latest autopsy, ${esc(aut[0].symbol)}</span><b>${esc(aut[0].headline)}</b></button>` : ""}
     </div>` : ""}
     <div class="grid k4">
@@ -420,7 +420,7 @@ const VIEWS = {
 
   async check() {
     view.innerHTML = `<div class="check">
-      <div class="panel"><h2>Tag any token now</h2><p class="sub">Four live CoinMarketCap calls: token detail, security scan, pools and top holders. Takes about ten seconds.</p>
+      <div class="panel"><h2>Tag any token now</h2><p class="sub">Three live CoinGecko calls: the token record, its pools, and its contract and holder fields. Takes about ten seconds.</p>
         <form id="check-form">
           <fieldset style="border:0;padding:0;margin:0;display:grid;gap:8px"><legend style="font-size:13.5px;font-weight:500;margin-bottom:8px">Chain</legend>
           <div class="chains">${["solana", "bsc", "base", "ethereum"].map((c) => `<label><input type="radio" name="chain" value="${c}"${c === (new URLSearchParams(location.search).get("chain") ?? "solana") ? " checked" : ""}><span>${c === "bsc" ? "BSC" : c[0].toUpperCase() + c.slice(1)}</span></label>`).join("")}</div></fieldset>
@@ -437,7 +437,7 @@ const VIEWS = {
       const btn = e.target.querySelector("button");
       $("#check-err").textContent = "";
       btn.disabled = true;
-      btn.textContent = "Calling CoinMarketCap…";
+      btn.textContent = "Calling CoinGecko…";
       $("#check-out").innerHTML = `<div class="panel"><ul class="steps-live"><li class="on">Reading token detail, security scan, pools and holders</li></ul></div>`;
       try {
         const t = await api("/api/check", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ chain: f.get("chain"), address: f.get("address") }) });
@@ -446,7 +446,7 @@ const VIEWS = {
         toast(`${full.symbol} tagged ${WORD[full.verdict]}`);
       } catch (err) {
         $("#check-out").innerHTML = empty("No certificate.", "See the message on the left.");
-        $("#check-err").textContent = err.status === 502 ? `CoinMarketCap did not return this token: ${err.message}` : err.message;
+        $("#check-err").textContent = err.status === 502 ? `CoinGecko did not return this token: ${err.message}` : err.message;
       } finally {
         btn.disabled = false;
         btn.textContent = "Tag this token";
@@ -479,7 +479,7 @@ const VIEWS = {
           : empty(`No tokens have reached the ${h.label} check yet.`, "This fills in as follow-ups land.")}</div>
       </div>
       <div class="grid c2" style="margin-top:16px">
-        <div class="panel"><h2>Death rate by tag, at ${esc(h.label)}</h2><p class="sub">Died: price down 80%+ or under $1k liquidity. Rugged: a creator-controlled pool lost 90% of its liquidity. Vanished: CoinMarketCap no longer returns it. The small range is the 95% interval.</p>
+        <div class="panel"><h2>Death rate by tag, at ${esc(h.label)}</h2><p class="sub">Died: price down 80%+ or under $1k liquidity. Rugged: a creator-controlled pool lost 90% of its liquidity. Vanished: CoinGecko no longer returns it. The small range is the 95% interval.</p>
           <div class="table-wrap"><table class="t"><thead><tr><th>Tag</th><th class="r">Tagged</th><th class="r">Graded</th><th class="r">Alive</th><th class="r">Died</th><th class="r">Rugged</th><th class="r">Vanished</th><th class="r">Dead</th></tr></thead><tbody>${["RED", "AMBER", "GREEN"].map(row).join("")}</tbody></table></div></div>
         <div class="panel kpi"><div class="l">Red died this many times as often as Green</div><div class="v" style="font-size:56px">${h.lift != null ? `${h.lift.toFixed(2)}×` : "–"}</div>
           <div class="d">${h.graded ? `${int(h.graded)} tokens graded at ${esc(h.label)}. ${overlap ? "The 95% ranges for Red and Green still overlap, so treat this as early." : "The 95% ranges for Red and Green do not overlap."}` : `No tokens have reached the ${esc(h.label)} check yet.`}</div></div>
@@ -506,9 +506,9 @@ const VIEWS = {
     view.innerHTML = `
     <div class="study-hero panel"><div>
       <h2 class="study-h">${st.rugs ? `Of ${int(st.rugs)} rugs autopsied, the creator's own wallet pulled the pool in ${int(st.rugsByCreator)}.` : `${int(st.autopsies)} tokens autopsied so far.`}</h2>
-      <p class="sub">After each token's 1-hour check, Vigil reads four more CoinMarketCap endpoints: every liquidity add and remove, the creator wallet's own swaps, what the creator still holds, and the true holder count. Nothing here is inferred from price; each line is a transaction you can open.</p></div>
+      <p class="sub">After each token's 1-hour check, Vigil reads four more CoinGecko endpoints: every liquidity add and remove, the creator wallet's own swaps, what the creator still holds, and the true holder count. Nothing here is inferred from price; each line is a transaction you can open.</p></div>
       <div class="grid k4 study-k">
-        <div class="kpi"><div class="l">Autopsies</div><div class="v">${int(st.autopsies)}</div><div class="d">4 CoinMarketCap calls each</div></div>
+        <div class="kpi"><div class="l">Autopsies</div><div class="v">${int(st.autopsies)}</div><div class="d">4 CoinGecko calls each</div></div>
         <div class="kpi"><div class="l">Rugs pulled by the creator</div><div class="v">${pctOf(st.rugsByCreator, st.rugs)}%</div><div class="d">${int(st.rugsByCreator)} of ${int(st.rugs)} rugs</div></div>
         <div class="kpi"><div class="l">Median time to the pull</div><div class="v">${st.medianMinutesToPull == null ? "–" : `${st.medianMinutesToPull < 10 ? st.medianMinutesToPull.toFixed(1) : Math.round(st.medianMinutesToPull)} min`}</div><div class="d">after launch</div></div>
         <div class="kpi"><div class="l">Pulled by creators</div><div class="v">${esc(usd(st.creatorPulledUsd))}</div><div class="d">${st.taggedRedBeforePull != null ? `${rate(st.taggedRedBeforePull)} had been tagged Red first` : ""}</div></div>
@@ -530,30 +530,30 @@ const VIEWS = {
     view.innerHTML = `
     <div class="grid c2e">
       <div class="panel wx-now ${w ? moodClass(w.fngLabel) : ""}">${w ? `
-        <div class="wx-dial">${fngDial(w.fng, 180)}<div class="wx-v"><b class="num">${esc(w.fng)}</b><span>${esc(w.fngLabel)}</span></div></div>
+        <div class="wx-dial">${w.fng != null ? fngDial(w.fng, 180) : ""}<div class="wx-v"><b class="num">${esc(w.fng ?? "–")}</b><span>${esc(w.fngLabel ?? "no Fear and Greed index on CoinGecko")}</span></div></div>
         <dl class="market">
-          <div><dt>Altcoin season</dt><dd class="num">${esc(w.alt ?? "–")} / 100</dd></div>
+          <div><dt>Altcoin season</dt><dd class="num">${w.alt == null ? "not on CoinGecko" : `${esc(w.alt)} / 100`}</dd></div>
           <div><dt>SOL</dt><dd class="num">${esc(usd(w.sol))} <span class="${w.solChange < 0 ? "down" : "up"}">${esc(pct((w.solChange ?? 0) / 100, 1))}</span></dd></div>
           <div><dt>Crypto market cap</dt><dd class="num">${esc(usd(w.mcap))} <span class="${w.mcapChange < 0 ? "down" : "up"}">${esc(pct((w.mcapChange ?? 0) / 100, 1))}</span></dd></div>
           <div><dt>BTC dominance</dt><dd class="num">${w.btcDom != null ? `${esc(w.btcDom.toFixed(1))}%` : "–"}</dd></div>
         </dl>
-        <p class="small faint" style="margin:12px 0 6px">Read ${esc(ago(w.at))} from four CoinMarketCap endpoints. The collector takes a reading every hour and stamps every tag with the one before it.</p>
-        <div class="rcpts">${w.receipts.map((id) => `<button class="rcpt" data-receipt="${esc(id)}">${esc(id)}</button>`).join("")}</div>` : empty("No market reading yet.", "The collector reads CoinMarketCap's market indicators once an hour.")}</div>
-      <div class="panel"><div class="panel-head"><h2>Fear and Greed, last 30 days</h2><span class="faint small">CoinMarketCap index, 0 to 100</span></div>${fngChart(wx.history)}</div>
+        <p class="small faint" style="margin:12px 0 6px">Read ${esc(ago(w.at))} from two CoinGecko endpoints. The collector takes a reading every hour and stamps every tag with the one before it.</p>
+        <div class="rcpts">${w.receipts.map((id) => `<button class="rcpt" data-receipt="${esc(id)}">${esc(id)}</button>`).join("")}</div>` : empty("No market reading yet.", "The collector reads CoinGecko's market indicators once an hour.")}</div>
+      <div class="panel"><div class="panel-head"><h2>Fear and Greed</h2><span class="faint small">not published by CoinGecko</span></div>${fngChart(wx.history)}</div>
     </div>
-    <div class="panel" style="margin-top:16px"><h2>Do new tokens die more in fear?</h2><p class="sub">Every live tag, grouped by CoinMarketCap's Fear and Greed reading when it was tagged, and how many were dead by their 1-hour check. ${int(m.stamped)} tags have a reading${m.unstamped ? `; ${int(m.unstamped)} came before readings began` : ""}.</p>
+    <div class="panel" style="margin-top:16px"><h2>Do new tokens die more in fear?</h2><p class="sub">Every live tag, grouped by the Fear and Greed reading when it was tagged, and how many were dead by their 1-hour check. ${int(m.stamped)} tags have a reading${m.unstamped ? `; ${int(m.unstamped)} came before readings began` : ""}.</p>
       <div class="moods">${m.bands.map((b) => `<div class="mood ${moodClass(b.label)}${w && w.fngLabel === b.label ? " now" : ""}"><div class="mood-bar" data-grow><i style="--h:${b.rate == null ? 0 : (b.rate / maxRate) * 100}%"></i></div><b class="num">${b.rate == null ? "–" : rate(b.rate)}</b><span>${esc(b.label)}</span><small class="faint">${int(b.n)} tags${b.red ? `, ${int(b.red)} Red` : ""}</small></div>`).join("")}</div>
       ${m.bands.filter((b) => b.n).length < 2 ? `<p class="small faint" style="margin:12px 0 0">So far the market has sat in one band, so there is nothing to compare against yet. The columns fill in as the mood moves.</p>` : ""}</div>`;
   },
 
-  async cmc(refresh = false) {
-    const m = await api("/api/cmc");
+  async sources(refresh = false) {
+    const m = await api("/api/sources");
     const fam = ["Discovery", "Certificate", "Autopsy", "Market", "Plan"];
     const FAM = { Discovery: "Find launches in their first minutes", Certificate: "Tag each one with four calls", Autopsy: "Read what the creator did after", Market: "Stamp every tag with the market", Plan: "Pace the credits to last the month" };
     const prev = cmcPrev;
     cmcPrev = Object.fromEntries(m.entries.map((e) => [e.method + e.endpoint, e.calls]));
     if (refresh) {
-      if (current !== "cmc") return;
+      if (current !== "sources") return;
       for (const e of m.entries) {
         const card = view.querySelector(`[data-ep="${CSS.escape(e.method + e.endpoint)}"]`);
         if (!card) continue;
@@ -572,7 +572,7 @@ const VIEWS = {
       <p class="ep-without"><b>Without it</b> ${esc(e.without)}</p>
       <footer><span><b class="num ep-calls">${int(e.calls)}</b> calls</span><span><b class="num ep-today">${int(e.callsToday)}</b> today</span><span class="faint">last <span class="ep-last">${e.last ? esc(ago(e.last)) : "not yet"}</span></span>${e.lastId ? `<button class="rcpt" data-receipt="${esc(e.lastId)}">${esc(e.lastId)}</button>` : ""}</footer></article>`;
     view.innerHTML = `
-    <div class="panel cmc-hero"><div><h2 class="study-h">Vigil is ${int(m.entries.length)} CoinMarketCap endpoints wired into one loop.</h2>
+    <div class="panel cmc-hero"><div><h2 class="study-h">Vigil is ${int(m.entries.length)} CoinGecko endpoints wired into one loop.</h2>
       <p class="sub">Take any one away and a part of the product stops existing. Every call below is stored as a receipt, refusals included, and the counts update as the collector works.</p></div>
       <div class="cmc-flow">${fam.map((f, i) => `<a href="#fam-${f}" class="flow-step"><b>${esc(f)}</b><span>${esc(FAM[f])}</span><small class="faint">${((n) => `${n} endpoint${n === 1 ? "" : "s"}`)(m.entries.filter((e) => e.family === f).length)}</small></a>${i < fam.length - 1 ? '<i class="flow-arrow" aria-hidden="true"></i>' : ""}`).join("")}</div>
       <div class="cmc-tot"><span><b class="num" id="cmc-total">${int(m.totals.calls)}</b> calls stored</span><span><b class="num" id="cmc-today">${int(m.totals.callsToday)}</b> today</span><span><b class="num">${int(m.totals.credits)}</b> credits spent on them</span></div></div>
@@ -584,7 +584,7 @@ const VIEWS = {
   async receipts() {
     const [st, rows] = await Promise.all([api("/api/status"), api(`/api/receipts?limit=200${state.ep ? `&endpoint=${encodeURIComponent(state.ep)}` : ""}`)]);
     view.innerHTML = `<div class="filters"><label class="sr" for="ep">Endpoint</label><select class="input" id="ep" style="width:auto"><option value="">All endpoints</option>${st.endpoints.map((e) => `<option value="${esc(e.endpoint)}"${state.ep === e.endpoint ? " selected" : ""}>${esc(e.endpoint)} (${int(e.calls)})</option>`).join("")}</select>
-      <span class="faint small" style="margin-left:auto">${int(st.calls)} CoinMarketCap responses stored, refusals included</span></div>
+      <span class="faint small" style="margin-left:auto">${int(st.calls)} CoinGecko responses stored, refusals included</span></div>
       <div class="panel" style="padding:0 20px 20px"><div class="table-wrap" style="margin:0 -20px -20px"><table class="t"><thead><tr><th>Hash</th><th>Endpoint</th><th>Params</th><th class="r">HTTP</th><th class="r">error_code</th><th class="r">Credits</th><th class="r">Size</th><th>When</th></tr></thead><tbody>
       ${rows.map((r) => `<tr class="click" tabindex="0" data-receipt="${esc(r.id)}"><td><code>${esc(r.id)}</code></td><td>${esc(r.method)} ${esc(r.endpoint)}</td><td><div class="reason" style="max-width:260px"><code>${esc(JSON.stringify(r.params))}</code></div></td><td class="r num">${esc(r.http)}</td><td class="r num ${r.error_code !== "0" ? "down" : ""}">${esc(r.error_code)}</td><td class="r num">${esc(r.credits)}</td><td class="r num">${int(Math.round(r.bytes / 1024))} kB</td><td class="faint">${esc(ago(r.at))}</td></tr>`).join("")}</tbody></table></div></div>`;
     $("#ep").addEventListener("change", (e) => { state.ep = e.target.value; VIEWS.receipts(); });
@@ -618,7 +618,7 @@ const VIEWS = {
     const p = s.plan;
     const scr = s.screened ?? {};
     view.innerHTML = `<div class="grid k4">
-      <div class="panel kpi"><div class="l">Collector</div><div class="v" style="font-size:26px">${s.healthy ? '<span class="ok-dot">Running</span>' : '<span class="no-dot">Quiet</span>'}</div><div class="d">Last CoinMarketCap call ${s.lastCallAt ? esc(ago(s.lastCallAt)) : "never"}</div></div>
+      <div class="panel kpi"><div class="l">Collector</div><div class="v" style="font-size:26px">${s.healthy ? '<span class="ok-dot">Running</span>' : '<span class="no-dot">Quiet</span>'}</div><div class="d">Last CoinGecko call ${s.lastCallAt ? esc(ago(s.lastCallAt)) : "never"}</div></div>
       <div class="panel kpi"><div class="l">Last tag issued</div><div class="v" style="font-size:26px">${s.lastCertAt ? esc(ago(s.lastCertAt)) : "–"}</div><div class="d">${s.lastCertAt ? esc(stamp(s.lastCertAt)) : ""}</div></div>
       <div class="panel kpi"><div class="l">Launches screened</div><div class="v">${int(Object.values(scr).reduce((a, b) => a + b, 0))}</div><div class="d">${int(scr.certified ?? 0)} tagged, ${int(scr.too_old ?? 0)} too old, ${int(scr.stillborn ?? 0)} already dead</div></div>
       <div class="panel kpi"><div class="l">API calls stored</div><div class="v">${int(s.calls)}</div><div class="d">${int(s.creditsMonth)} credits this month</div></div>
@@ -640,4 +640,4 @@ route();
 {
   let queued = false;
   new MutationObserver(() => { if (queued) return; queued = true; requestAnimationFrame(() => { queued = false; labelCells(document); }); }).observe(document.body, { childList: true, subtree: true });
-  }
+}

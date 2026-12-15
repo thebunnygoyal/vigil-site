@@ -1,0 +1,65 @@
+{
+ "data": {
+  "token": {
+   "sym": "kittylick",
+   "n": "Freaky ah",
+   "lg": "https://assets.geckoterminal.com/xp5ne9g95ark4n4z4pmn9mnkxbw4",
+   "p": 0.00006528065463,
+   "mcap": 130561.3092667,
+   "liqUsd": 50294.1516,
+   "pubAt": 1797372551000,
+   "crt": null,
+   "own": null,
+   "sts": [
+    {
+     "tp": "1h",
+     "nb": 64,
+     "ns": 28,
+     "but": 5,
+     "sut": 3,
+     "ut": 5,
+     "vu": 527.8410274186,
+     "pc": 40.7434
+    }
+   ],
+   "web": null,
+   "tw": null,
+   "tg": null,
+   "cexs": []
+  },
+  "pools": [
+   {
+    "addr": "7AWE8EuHsQN46jJbh6iCdkMbiNG3rXYdFe6y9mt4j3hG",
+    "exn": "pump-fun",
+    "liqUsd": 50294.1516,
+    "pubAt": 1797372551000,
+    "lr": null,
+    "br": null
+   }
+  ],
+  "info": {
+   "address": "Hmt1ye6q6ZYe7xiiHSYdYQVYRH2Px9sCyyPycNDcpump",
+   "name": "Freaky ah",
+   "symbol": "kittylick",
+   "websites": [],
+   "twitter": null,
+   "telegram": null,
+   "gt_score": 19.74025974025974,
+   "holders": {
+    "count": null,
+    "top10Pct": null,
+    "lastUpdated": "2026-12-15T22:11:09Z"
+   },
+   "mintAuthority": "no",
+   "freezeAuthority": "no",
+   "honeypot": "unknown",
+   "developerAddress": "6aBEXXWCz6L6BhsZLcGVL8ceVGoK3cRRNhpZo5kMLxKP",
+   "developerPct": 0.16,
+   "launchpad": {
+    "completed": false,
+    "graduatedPct": null,
+    "completedAt": null
+   }
+  }
+ }
+}

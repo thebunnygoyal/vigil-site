@@ -2,7 +2,7 @@
 
 > Every token born on a DEX gets a verdict in its first hour: can the dev mint more, can they pull the liquidity, who holds it, how deep is the pool. Then we keep watching. The public scoreboard shows how many of our calls came true.
 
-Hackathon: Build with CMC: API Hackathon, Round 2 (DoraHacks). Deadline **Wed 9 Dec 2026, 23:59 UTC**.
+Hackathon: Build with CoinGecko: API Hackathon, Round 2 (DoraHacks). Deadline **Wed 9 Dec 2026, 23:59 UTC**.
 Track: **Markets and Trading Tools** (fallback: AI Agents and Automation).
 
 ## Why this one (what the research showed)
@@ -29,7 +29,7 @@ Track: **Markets and Trading Tools** (fallback: AI Agents and Automation).
 
 | Criterion | Pts | How Vigil wins it |
 |---|---|---|
-| Does it work | 30 | Collector running live from day 1, live site, every number has a receipt, tests replay real CMC error bodies |
+| Does it work | 30 | Collector running live from day 1, live site, every number has a receipt, tests replay real CoinGecko error bodies |
 | Useful to a real trader | 25 | Paste a contract and get a verdict in seconds. Live "liquidity pulled" alerts. The scoreboard shows the verdicts can be trusted. |
 | Interesting use of API | 20 | DEX new list, security, pools, liquidity history, holders, transactions, DEX OHLCV, WebSocket on-chain streams. Almost nobody else touches these. |
 | Code and docs | 15 | Typed TS, tests with no key and no network, README with the endpoint table and a credit budget, API feedback with repro scripts |
@@ -42,7 +42,7 @@ Track: **Markets and Trading Tools** (fallback: AI Agents and Automation).
    - `token`: holders and top-10 share
    - `token/pools`: pool depth and age
    Each raw response is hashed and stored as a receipt.
-2. **Verdict engine.** Transparent rules, no black box: RED, AMBER or GREEN, with each reason citing the CMC field and value behind it.
+2. **Verdict engine.** Transparent rules, no black box: RED, AMBER or GREEN, with each reason citing the CoinGecko field and value behind it.
 3. **Follow-up grader.** At +1h, +6h, +24h and +72h it checks `token-liquidity/query`, `token/price` and pools, then labels the outcome:
    - RUGGED: liquidity down 90% or more
    - DIED: price down 90% or more
@@ -50,7 +50,7 @@ Track: **Markets and Trading Tools** (fallback: AI Agents and Automation).
 4. **Scoreboard.** Precision and recall of RED calls, a calibration chart, and "N tokens born today, X already rugged, we flagged Y of them in their first hour."
 5. **Live wire.** A WebSocket `onchain@liquidity_event` subscription on tracked tokens raises an instant "LIQUIDITY PULLED" alert, shown on the site and sent to a Telegram bot.
 6. **Check any address.** The same certificate, on demand, for any contract.
-7. **Agent surface.** An MCP tool `birth_certificate(chain, address)` plus a CMC-style skill, so any agent can run the pre-trade check.
+7. **Agent surface.** An MCP tool `birth_certificate(chain, address)` plus a CoinGecko-style skill, so any agent can run the pre-trade check.
 8. **Backfill.** `token-liquidity/query` history lets us grade tokens born in the last 1–2 weeks, so the scoreboard has a large sample on day 1. These are labelled "backfilled" (rules applied to static contract flags) and kept separate from "called live".
 
 ## Stack

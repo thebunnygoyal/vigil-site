@@ -1,15 +1,15 @@
 // Market weather: the state of the whole market when each tag was issued,
-// from four CoinMarketCap calls an hour (4 credits).
+// from four CoinGecko calls an hour (4 credits).
 //
-//   /v3/fear-and-greed/latest           CMC's Fear and Greed index, 0 to 100
+//   /v3/fear-and-greed/latest           CoinGecko's Fear and Greed index, 0 to 100
 //   /v1/altcoin-season-index/latest     how much of the market's gains go to altcoins
 //   /v1/global-metrics/quotes/latest    total market cap and its 24-hour change
 //   /v2/cryptocurrency/quotes/latest    SOL price, to compare a token's move with its chain's
 //
 // /v3/fear-and-greed/historical (1 credit) fills the days before the feature existed.
 
-import type { Cmc, Receipt } from "./cmc.ts";
-import { CmcError } from "./cmc.ts";
+import type { Cg, Receipt } from "./coingecko.ts";
+import { CgError, marketWeather } from "./coingecko.ts";
 import { type DB, saveReceipt } from "./db.ts";
 
 export interface Weather {
@@ -43,45 +43,27 @@ export function readWeather(parts: { fng?: any; alt?: any; global?: any; sol?: a
   };
 }
 
-// The mood bands CMC itself uses for the index.
+// The mood bands CoinGecko itself uses for the index.
 export const mood = (v: number | null) => (v == null ? null : v < 25 ? "Extreme fear" : v < 45 ? "Fear" : v < 55 ? "Neutral" : v < 75 ? "Greed" : "Extreme greed");
 
-export async function recordWeather(cmc: Cmc, db: DB, now = Date.now()): Promise<Weather> {
-  const receipts: Receipt[] = [];
-  const get = async (ep: string, params: Record<string, string | number> = {}) => {
-    try {
-      const r = await cmc.get(ep, params);
-      receipts.push(r.receipt);
-      return r.data;
-    } catch (e) {
-      if (e instanceof CmcError) { receipts.push(e.receipt); return null; }
-      throw e;
-    }
-  };
-  const fng = await get("/v3/fear-and-greed/latest");
-  const alt = await get("/v1/altcoin-season-index/latest");
-  const global = await get("/v1/global-metrics/quotes/latest");
-  const sol = await get("/v2/cryptocurrency/quotes/latest", { id: 5426 });
+export async function recordWeather(cg: Cg, db: DB, now = Date.now()): Promise<Weather> {
+  const { data, receipts } = await marketWeather(cg);
   for (const r of receipts) saveReceipt(db, r);
-  const w = readWeather({ fng, alt, global, sol: sol ? { SOL: sol["5426"] ?? sol.SOL } : null }, now, receipts.map((r) => r.id));
+  const g = data.global;
+  const global = g
+    ? { quote: { USD: { total_market_cap: g.total_market_cap?.usd, total_market_cap_yesterday_percentage_change: g.market_cap_change_percentage_24h_usd } }, btc_dominance: g.market_cap_percentage?.btc }
+    : null;
+  const sol = data.sol?.solana ? { SOL: { quote: { USD: { price: data.sol.solana.usd, percent_change_24h: data.sol.solana.usd_24h_change } } } } : null;
+  // CoinGecko publishes no Fear and Greed index, so those two readings are null.
+  const w = readWeather({ fng: null, alt: null, global, sol }, now, receipts.map((r) => r.id));
   saveWeather(db, w);
   return w;
 }
 
-export async function backfillFearGreed(cmc: Cmc, db: DB, days = 30) {
-  try {
-    const { data, receipt } = await cmc.get<any[]>("/v3/fear-and-greed/historical", { limit: days });
-    saveReceipt(db, receipt);
-    for (const d of data ?? []) {
-      const at = Number(d.timestamp) * 1000;
-      if (db.prepare(`SELECT 1 FROM weather WHERE at=?`).get(at)) continue;
-      saveWeather(db, { at, kind: "daily", fng: num(d.value), fngLabel: d.value_classification ?? null, alt: null, mcap: null, mcapChange: null, btcDom: null, sol: null, solChange: null, receipts: [receipt.id] });
-    }
-    return (data ?? []).length;
-  } catch (e) {
-    if (e instanceof CmcError) { saveReceipt(db, e.receipt); return 0; }
-    throw e;
-  }
+// The previous data source had a daily Fear and Greed history. CoinGecko has no
+// such index, so there is nothing to backfill and this stays a no-op.
+export async function backfillFearGreed(_cg: Cg, _db: DB, _days = 30) {
+  return 0;
 }
 
 export function saveWeather(db: DB, w: Weather) {

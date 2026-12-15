@@ -1,12 +1,11 @@
-// Credit pacing. The collector must keep running for the whole month on
-// whatever plan the key has, so the daily allowance comes from the key's real
-// remaining credits (/v1/key/info costs 0 credits), not from a fixed number.
+// Call pacing. Vigil must keep running for weeks on one API plan, so the
+// daily allowance comes from what the account has already spent today, read
+// from the receipts table, not from a fixed number.
 //
-// Before RESERVE_AFTER (the hackathon deadline) it may spend down to RESERVE
-// credits; after that it spreads what is left evenly to the monthly reset.
-// Within a day, spending is paced so the budget is not gone by breakfast.
+// CoinGecko's Analyst plan allows 30 onchain calls a minute. There is no
+// credit-per-endpoint price to consult, so one call is one unit.
 
-import type { Cmc } from "./cmc.ts";
+import type { DB } from "./db.ts";
 
 export interface KeyInfo {
   limitMonthly: number;
@@ -18,28 +17,39 @@ export interface KeyInfo {
   fetchedAt: number;
 }
 
-export async function keyInfo(cmc: Cmc): Promise<KeyInfo> {
-  const { data } = await cmc.get<any>("/v1/key/info");
+const DAY = 86_400_000;
+
+function monthStart(now: number) {
+  const d = new Date(now);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1);
+}
+function nextMonth(now: number) {
+  const d = new Date(now);
+  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 1);
+}
+
+// No network call: the account's own receipts are the meter.
+export function keyInfo(db: DB, monthlyLimit = Number(process.env.MONTHLY_CALLS ?? 30_000), now = Date.now()): KeyInfo {
+  const usedMonth = Number((db.prepare(`SELECT COUNT(*) c FROM receipts WHERE at >= ?`).get(monthStart(now)) as any).c);
+  const usedToday = Number((db.prepare(`SELECT COUNT(*) c FROM receipts WHERE at >= ?`).get(Math.floor(now / DAY) * DAY) as any).c);
   return {
-    limitMonthly: Number(data.plan.credit_limit_monthly),
-    usedMonth: Number(data.usage.current_month.credits_used),
-    leftMonth: Number(data.usage.current_month.credits_left),
-    usedToday: Number(data.usage.current_day.credits_used),
-    resetAt: Date.parse(data.plan.credit_limit_monthly_reset_timestamp),
-    ratePerMinute: Number(data.plan.rate_limit_minute),
-    fetchedAt: Date.now(),
+    limitMonthly: monthlyLimit,
+    usedMonth,
+    leftMonth: Math.max(0, monthlyLimit - usedMonth),
+    usedToday,
+    resetAt: nextMonth(now),
+    ratePerMinute: Number(process.env.RATE_PER_MINUTE ?? 30),
+    fetchedAt: now,
   };
 }
 
 export interface PacingOptions {
-  reserve: number; // credits kept back until reserveAfter
-  reserveAfter: number; // epoch ms
-  maxDaily: number; // hard ceiling per UTC day
+  reserve: number;
+  reserveAfter: number;
+  maxDaily: number;
 }
 
-const DAY = 86_400_000;
-
-// Credits the collector may have spent by `now` today (UTC). Pure, so tested directly.
+// Calls the collector may have spent by `now` today (UTC). Pure, so tested directly.
 export function allowanceSoFar(k: Pick<KeyInfo, "leftMonth" | "usedToday" | "resetAt">, o: PacingOptions, now: number): { daily: number; soFar: number } {
   const dayStart = Math.floor(now / DAY) * DAY;
   const leftAtDayStart = k.leftMonth + k.usedToday;
