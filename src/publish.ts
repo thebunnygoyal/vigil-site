@@ -85,7 +85,7 @@ export function atomFeed(rows: TagRow[], updated = Date.now()) {
     return `<entry><id>tag:vigil,2026:${xml(t.chain)}/${xml(t.address)}</id><title>${xml(title)}</title><link href="${xml(link)}"/><updated>${new Date(t.certAt).toISOString()}</updated><category term="${xml(t.verdict)}"/><summary>${xml(mainReason(t))}</summary><content type="html">${xml(html)}</content></entry>`;
   };
   return `<?xml version="1.0" encoding="utf-8"?>
-<feed xmlns="http://www.w3.org/2005/Atom"><id>${xml(SITE)}/</id><title>Vigil: new token tags</title><subtitle>Red, Amber or Green for new DEX tokens in their first hours, from CoinGecko data.</subtitle><link href="${xml(SITE)}/"/><link rel="self" href="${xml(SITE)}/api/feed.atom"/><updated>${new Date(updated).toISOString()}</updated><author><name>Vigil</name></author>
+<feed xmlns="http://www.w3.org/2005/Atom"><id>${xml(SITE)}/</id><title>Vigil: new token tags</title><subtitle>Red, Amber or Green for new DEX tokens in their first hours, from CoinGecko data. Data by Coingecko API.</subtitle><link href="${xml(SITE)}/"/><link rel="self" href="${xml(SITE)}/api/feed.atom"/><updated>${new Date(updated).toISOString()}</updated><author><name>Vigil</name></author>
 ${rows.map(entry).join("\n")}
 </feed>`;
 }
@@ -106,5 +106,5 @@ export function exportCsv(rows: TagRow[]) {
     const c = Object.fromEntries((t.checks ?? []).map((x) => [x.label, x]));
     return [t.chain, t.address, t.symbol, t.name, t.verdict, t.risk, t.rulesVersion ?? "", iso(t.bornAt), iso(t.certAt), t.ageAtCertMin, t.price0, t.liq0, t.mcap0, mainReason(t), ...HZ.flatMap((h) => [c[h]?.status, c[h]?.price, c[h]?.liq]), certLink(t)].map(cell).join(",");
   });
-  return [head.join(","), ...lines].join("\r\n") + "\r\n";
+  return [head.join(","), ...lines, "# Data by Coingecko API"].join("\r\n") + "\r\n";
 }
