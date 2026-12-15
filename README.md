@@ -9,13 +9,13 @@
 Vigil tags new Solana tokens Red, Amber or Green in their first minutes, using CoinGecko's DEX data.<br>
 It checks back at 1, 6, 24 and 72 hours, autopsies the ones that die, and publishes every hit and every miss.
 
-[![Demo video](https://img.shields.io/badge/demo-watch%20on%20YouTube-ff0000?style=flat-square&logo=youtube&logoColor=white)](https://www.youtube.com/watch?v=9JALAKGUeL8)
+[![Demo video](https://img.shields.io/badge/demo-watch%20on%20YouTube-ff0000?style=flat-square&logo=youtube&logoColor=white)](https://youtu.be/GNyD7rGqfSQ)
 [![Built on CoinGecko](https://img.shields.io/badge/built%20on-CoinGecko%20API-17181b?style=flat-square)](https://docs.coingecko.com)
 [![Node 24](https://img.shields.io/badge/node-24%2B-3c873a?style=flat-square&logo=node.js&logoColor=white)](#run-it-locally)
 [![Zero dependencies](https://img.shields.io/badge/runtime%20deps-0-brightgreen?style=flat-square)](package.json)
 [![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey?style=flat-square)](LICENSE)
 
-[**Demo video**](https://www.youtube.com/watch?v=9JALAKGUeL8) ·
+[**Demo video**](https://youtu.be/GNyD7rGqfSQ) ·
 [**Run it locally**](#run-it-locally)
 
 **No public deployment for this build; run the collector locally with the commands below.**
@@ -112,25 +112,26 @@ Hundreds of tokens launch every hour, and most are dead by the next day. A buyer
 
 ```mermaid
 flowchart LR
-    A["Spot<br/><code>dex/tokens/transactions</code><br/>swap tape, every minute"] --> B["Age check<br/><code>dex/token</code><br/>under 6 h, $1k+ liquidity"]
-    B --> C["Examine<br/><code>security/detail</code><br/><code>token/pools</code><br/><code>holders/list</code>"]
+    A["Spot<br/><code>/onchain/networks/solana/new_pools</code><br/>every minute"] --> B["Age and liquidity<br/><code>pool_created_at</code><br/>under 6 h, $1k+ reserve"]
+    B --> C["Contract checks<br/><code>/tokens/{address}/info</code><br/>mint · freeze · honeypot"]
+    B --> H["Holders<br/><code>holders.distribution_percentage</code><br/><code>holders.count</code>"]
     C --> D{"Tag<br/>Red · Amber · Green"}
+    H --> D
     D --> E["Follow up<br/>1h · 6h · 24h · 72h<br/>scoreboard"]
-    E --> F["Autopsy<br/><code>liquidity-change/list</code><br/>creator swaps · holders"]
-    M["Market weather<br/>Fear and Greed · altcoin season<br/>global metrics · SOL"] -.stamps.-> D
+    E --> F["Autopsy<br/><code>/trades/pools/{address}</code><br/>creator swaps · holders"]
+    M["Market weather<br/><code>/global</code> · <code>/simple/price</code><br/>total mcap · SOL"] -.stamps.-> D
 ```
 
-1. **Spot.** Every minute the collector reads Solana's live swap tape and keeps tokens trading on launchpads (pump.fun, PumpSwap, Meteora, LaunchLab and others).
-2. **Age check.** One credit on `dex/token`. Only tokens under 6 hours old with at least $1k of liquidity go on.
-3. **Examine.** The security scan, the pools, and the top 100 holders with CoinGecko's tags and each wallet's **funding source**.
+1. **Spot.** Every minute the collector reads CoinGecko's new-pools feed for Solana (`/onchain/networks/solana/new_pools`).
+2. **Age and liquidity.** `pool_created_at` and the pool reserve. Only tokens under 6 hours old with at least $1k of liquidity go on.
+3. **Contract and holders.** `/onchain/networks/solana/tokens/{address}/info` for the contract fields, and the holder distribution for the top-10 share, the holder count and the developer's own holding.
 4. **Tag.** Plain rules, no model. Each reason names the CoinGecko field behind it:
-   - one wallet, or one *funder* behind many wallets, holding a large share (`holders/list` `fundingSource`)
-   - launch bundlers and snipers still holding (`tag_initial_bundler`, `tag_sniper`)
-   - a live mint or freeze authority, a honeypot, a trade tax (`security/detail`)
-   - a pool the creator can pull versus a launchpad curve nobody can (`token/pools` `lr`/`br`)
-   - thin liquidity, and a first hour with almost no real traders (`token` `sts`)
+   - a live mint or freeze authority, or a honeypot (`mint_authority`, `freeze_authority`, `is_honeypot`)
+   - the top-10 share of supply and the developer's own holding (`holders.distribution_percentage.top_10`, `developer_holding_percentage`)
+   - a pool the creator can pull versus a launchpad curve nobody can (`launchpad_details`)
+   - thin liquidity, and a first hour with almost no real traders (`volume_usd.h1`, `transactions.h1`)
 5. **Follow up.** At 1h, 6h, 24h and 72h the token is read again and labelled **Alive**, **Died** (price down 80%+ or under $1k liquidity), **Rugged** (a creator-controlled pool lost 90% of its liquidity) or **Vanished**.
-6. **Autopsy.** After the 1-hour check, four more endpoints say who pulled the pool, what the creator sold, what they still hold, and how many holders the token reached.
+6. **Autopsy.** After the 1-hour check, the pool trade tape (`/onchain/networks/solana/trades/pools/{address}`) says who pulled the pool and what the creator bought and sold, and the holder distribution says what they still hold.
 
 ## What you get
 
@@ -145,11 +146,11 @@ flowchart LR
   </tr>
   <tr>
     <td><img src="docs/images/scoreboard.png" alt="Scoreboard: survival by tag with 95% ranges" /></td>
-    <td><img src="docs/images/market.png" alt="Market: CoinGecko Fear and Greed dial and history" /></td>
+    <td><img src="docs/images/market.png" alt="Market weather: CoinGecko global market cap and the SOL price" /></td>
   </tr>
   <tr>
     <td><b>Scoreboard.</b> Survival curves by tag with 95% Wilson ranges, what skipping every Red or buying only Greens would have done, and which signals predicted death.</td>
-    <td><b>Market weather.</b> Hourly Fear and Greed, altcoin season, global metrics and SOL. Every tag is stamped with the mood it was made in, and every move is read against SOL.</td>
+    <td><b>Market weather.</b> CoinGecko global market cap, 24h change and BTC dominance plus the SOL price, read hourly. Every tag is stamped with the market it was made in, and every move is read against SOL.</td>
   </tr>
   <tr>
     <td><img src="docs/images/live.png" alt="Live view: tags and follow-ups as they land" /></td>
@@ -206,7 +207,7 @@ Everything below is served by the local server; the scoreboard is at `/app/score
 Requires **Node 24+**. No runtime dependencies: it uses Node's built-in SQLite, TypeScript stripping and test runner.
 
 ```bash
-git clone <this repo> && cd vigil-cg
+git clone https://github.com/thebunnygoyal/vigil-site && cd vigil-site
 cp .env.example .env              # add your CG_API_KEY (CoinGecko Analyst plan)
 npm run collect                   # finds, tags, grades and autopsies tokens; leave it running
 npm run serve                     # http://localhost:8787  (landing), /app (dashboard), /t/<chain>/<address>
@@ -262,7 +263,7 @@ src/certificate.ts  four calls -> plain facts (LP and contract accounts removed 
 src/verdict.ts      the rules: a pure function from facts to a verdict with reasons
 src/pipeline.ts     certify and store; follow-up grading; outcome definitions
 src/forensics.ts    autopsies and the creator study
-src/weather.ts      Fear and Greed, altcoin season, global metrics, SOL; mood study
+src/weather.ts      CoinGecko /global and /simple/price: market cap, 24h change, BTC dominance, SOL
 src/sources.ts      every endpoint, what it powers, joined with live receipts
 src/scoreboard.ts   death rates with Wilson intervals, lift, tag-following policies, per-signal table
 src/budget.ts       credit pacing from /v1/key/info
@@ -290,16 +291,11 @@ test/               node:test suites over real CoinGecko responses
 
 <br>
 
-1. **`/v1/dex/token-liquidity/query` returns `400 Parameter error` for every combination tried**, including the cURL example on its own docs page. Vigil records its own liquidity snapshots instead.
-2. **Plan tiers are not stated on the DEX endpoint pages.** `new/list`, `meme/list`, `gainer-loser/list`, `tokens/trending/list`, `tokens/batch-query` and `holders/tag_count` return 1006 on Basic; the only way to learn this is to call each one.
-3. **`/v1/dex/new/list` on a 403 can return a CloudFront HTML page** instead of the usual JSON status body.
-4. **Parameter names differ between sibling endpoints.** `security/detail` takes `platformName`; `token` and `token/pools` take `platform`; `holders/list` needs `platform` and a `tag`; `holders/count` wants `tokenAddress` where others want `address`.
-5. **Holders are not sorted by share**, and bonding-curve and LP accounts appear among them. `tag_lp_contract` makes them filterable but is undocumented.
-6. **`/v1/k-line/candles` and `/points` are listed for Basic but return 403 with error 1013.** Price paths come from Vigil's own follow-ups.
-7. **`holders/detail` answers `{"data":{}}` when the wallet holds none**, and charges 0 credits then: generous, but undocumented.
-8. **`tokens/transactions` with `maker=` costs 0 credits when the wallet made no swaps**, which makes per-wallet forensics cheap. Worth saying on the docs page.
-9. **What made this possible:** `holders/list` returning `fundingSource` and behavioural tags for each of the top 100 holders. That is what lets a 10-minute-old token be read for bundles and same-funder clusters, which no price feed can show.
-
+1. **Holder distribution is not published for the first minutes of a token's life.** `holders.distribution_percentage` and `holders.count` come back empty for a token that is a minute old, so an early tag skews Amber or Red by design. The 1, 6, 24 and 72 hour reads carry the real split as CoinGecko indexes it, and the scoreboard shows the difference rather than hiding it.
+2. **`is_honeypot` can answer `unknown`.** A check that cannot be answered is not charged, and the reason string says so instead of guessing.
+3. **The Analyst plan allows 30 calls a minute.** Calls are spaced 2.1 seconds apart, and a burst of new pools outruns that pacing, so the collector works through a backlog instead of a queue.
+4. **Webhooks are not part of hackathon access**, so discovery polls `/onchain/networks/solana/new_pools` every minute rather than subscribing.
+5. **What made this possible:** one `new_pools` call returns the pool, its venue, its `pool_created_at`, the first hour's buys, sells and traders, and the reserve, so a token is spotted and sized in a single request, and `tokens/{address}/info` then answers the contract questions that kill a token.
 </details>
 
 ## License
