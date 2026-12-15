@@ -22,7 +22,7 @@ Trading and Financial Markets
 Leave blank. There is no public deployment of this build; the collector runs locally with `npm run collect`, one command, and the README explains it.
 
 **Demo video (max 3 minutes)**
-`https://www.youtube.com/watch?v=9JALAKGUeL8` — recorded on the previous data layer; the new work is the CoinGecko data layer, documented in the README.
+`https://youtu.be/GNyD7rGqfSQ` — a one-minute motion explainer of this build: the call in minutes, the 1, 6, 24 and 72 hour re-checks, and the public scoreboard. Unlisted, viewable by anyone with the link.
 
 **Description**
 This build is the data layer, end to end, on CoinGecko. Vigil tags every new Solana token Red, Amber or Green within minutes of its first pool opening, then re-checks it at 1, 6, 24 and 72 hours and publishes whether the call was right. Seven live CoinGecko endpoints do the work: `/onchain/networks/solana/new_pools` for discovery, the token record for price, supply and reserve, token info for mint and freeze authority, the honeypot check, holder distribution and the developer's own holding, the pools endpoint for venue, reserve and the first hour's trading, and the pool trade tape for autopsies, with `/global` and `/simple/price` for market context. Every call is stored as a receipt, so any number on screen traces to the response that produced it, and calls are paced and cached to stay inside the plan's rate limit. Each tag is a plain-rule verdict, not a model: every reason names the CoinGecko field behind it and links to the raw response. Nothing on a tag can be rewritten after the fact. Tokens that die get an autopsy built from the pool's real swap tape, and the whole record, hits and misses together, is public and exportable.
@@ -55,7 +55,7 @@ Because the first hour is the whole question, and Solana is where tokens are bor
 
 ## Notes
 
-**1. The demo video.** The existing video (youtube.com/watch?v=9JALAKGUeL8) shows the same product reading the previous data source. It is not a capture of this build. Submit it only with the sentence in the description that says so.
+**1. The demo video.** The video (https://youtu.be/GNyD7rGqfSQ) is a one-minute motion explainer made for this submission. It walks the call, the checks, the re-checks and the public record, and it contains no capture of any earlier build.
 
 **2. The live URL.** Vercel serves the static pages plus a proxy that needs `ORIGIN_URL` pointing at a host running the collector. Without a host the site loads but shows no data, so there is no live URL for this build. The collector runs locally with `npm run collect`.
 
