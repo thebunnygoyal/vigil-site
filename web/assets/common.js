@@ -464,3 +464,12 @@ export function autopsy(t) {
     <p class="small muted" style="margin:12px 0 6px">Read from CoinMarketCap's liquidity changes, the creator's own swaps (transactions filtered by maker), the creator's holding and the holder count${f.missing?.length ? `. Not available: ${esc(f.missing.join(", "))}` : ""}.</p>
     <div class="rcpts">${(f.receipts ?? []).map((r) => `<button class="rcpt" data-receipt="${esc(r.id)}">${esc(r.id)}<span>${esc(r.endpoint.replace("/v1/dex/", ""))}</span></button>`).join("")}</div></section>`;
 }
+
+// Vercel Web Analytics. Turned on for the project on 15 December 2026; this is
+// the only line the site has to add. No cookies, no personal data.
+{
+  const s = document.createElement("script");
+  s.defer = true;
+  s.src = "/_vercel/insights/script.js";
+  document.head.appendChild(s);
+}
