@@ -48,9 +48,9 @@
       <h2>How a tag is made</h2>
       <p>The collector runs once a minute on a single CoinGecko key, spaces its calls to stay inside the plan's rate limit, and stays inside a daily call budget so it can run all month.</p>
       <ol class="steps">
-        <li><b>Find launches.</b> Read the latest swaps on the chain (<code>dex/tokens/transactions</code>, 1 credit) and collect token addresses not seen before.</li>
-        <li><b>Check the age.</b> Read token detail (<code>dex/token</code>, 1 credit). Anything over 6 hours old, or already under $1,000 of liquidity, is set aside and never tagged.</li>
-        <li><b>Read three more sources.</b> The security scan (<code>dex/security/detail</code>), the pools (<code>dex/token/pools</code>) and the top 100 holders with their tags and funding sources (<code>dex/holders/list</code>). One credit each.</li>
+        <li><b>Find launches.</b> Read CoinGecko's new-pools feed (<code>/onchain/networks/solana/new_pools</code>) and collect pool addresses not seen before.</li>
+        <li><b>Check the age.</b> Read the pool's creation time and reserve from the same feed. Anything over 6 hours old, or already under $1,000 of liquidity, is set aside and never tagged.</li>
+        <li><b>Read two more sources.</b> Token info (<code>/tokens/{address}/info</code>) for the contract authorities, the honeypot flag and the holder distribution, and the pools endpoint (<code>/tokens/{address}/pools</code>) for venue, reserve and the hour's trading.</li>
         <li><b>Run the rules.</b> Each rule adds risk points or stops the token outright. The total decides the tag. Every reason names the CoinGecko field it came from.</li>
         <li><b>Check back.</b> At 1, 6, 24 and 72 hours, read token detail again (1 credit each) and record whether the token is alive, died, rugged or vanished.</li>
       </ol>
