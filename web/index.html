@@ -68,14 +68,13 @@
   <div class="wrap row">
     <p>Built on <b id="cmc-n">7</b> CoinGecko<br>endpoints, <span id="cmc-calls">live</span></p>
     <ul>
-      <li><code>dex/tokens/transactions</code></li>
-      <li><code>dex/token</code></li>
-      <li><code>dex/security/detail</code></li>
-      <li><code>dex/holders/list</code></li>
-      <li><code>dex/token/pools</code></li>
-      <li><code>dex/liquidity-change/list</code></li>
-      <li><code>dex/holders/detail</code></li>
-      <li><code>dex/holders/count</code></li>
+      <li><code>/onchain/networks/solana/new_pools</code></li>
+      <li><code>/onchain/networks/solana/tokens/{address}</code></li>
+      <li><code>/onchain/networks/solana/tokens/{address}/info</code></li>
+      <li><code>/onchain/networks/solana/tokens/{address}/pools</code></li>
+      <li><code>/onchain/networks/solana/pools/{pool}/trades</code></li>
+      <li><code>/global</code></li>
+      <li><code>/simple/price</code></li>
       <li><code>fear-and-greed</code></li>
       <li><code>altcoin-season-index</code></li>
       <li><a class="map-link" href="/app/cmc">See every one and what it powers <span class="arr" data-arrow></span></a></li>
@@ -172,11 +171,11 @@ curl <span class="s">/api/scoreboard</span>
 <section class="steps wrap" aria-labelledby="steps-h">
   <div class="sec-head split">
     <div><span class="pill"><span class="dot">✦</span>The protocol</span><h2 id="steps-h">From launch to autopsy, every step a CoinGecko call</h2></div>
-    <p class="muted">Every minute the collector reads the swap tape, finds tokens trading on launchpads, and spends one credit on an age check. Only tokens under six hours old with at least $1k of liquidity get tagged.</p>
+    <p class="muted">Every minute the collector reads CoinGecko's new-pools feed for Solana and checks each pool's age and reserve. Only tokens under six hours old with at least $1k of liquidity get tagged.</p>
   </div>
   <ol class="steplist">
-    <li><span class="sn">Step 1, spot</span><h3>Find it in the swap tape</h3><p class="muted"><code>dex/tokens/transactions</code> on Solana, filtered to pump.fun, PumpSwap, Meteora, LaunchLab and other launchpads.</p></li>
-    <li><span class="sn">Step 2, examine</span><h3>Read four sources</h3><p class="muted">Token detail, security scan, pools, and the top 100 holders with tags and funding sources.</p></li>
+    <li><span class="sn">Step 1, spot</span><h3>Find it in the new-pools feed</h3><p class="muted"><code>/onchain/networks/solana/new_pools</code>, every pool that just opened, with its venue and its first hour of trading.</p></li>
+    <li><span class="sn">Step 2, examine</span><h3>Read the contract and the holders</h3><p class="muted">Token info for mint authority, freeze authority and the honeypot flag, the pools endpoint for venue and reserve, and the holder distribution for the top-10 share and the developer's own holding.</p></li>
     <li><span class="sn">Step 3, tag</span><h3>Red, Amber or Green</h3><p class="muted">Hard stops (a live mint, a honeypot, one funder holding 20%) make it Red. Smaller risks add up.</p></li>
     <li><span class="sn">Step 4, follow up</span><h3>Check back four times</h3><p class="muted">At 1, 6, 24 and 72 hours, one credit each, read against SOL's own move. The outcome goes on the scoreboard, right or wrong.</p></li>
     <li><span class="sn">Step 5, autopsy</span><h3>Name who pulled it</h3><p class="muted">Liquidity changes, the creator's own swaps, what they still hold and the true holder count. Every rug becomes a transaction with a time and a wallet.</p></li>
