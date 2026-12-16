@@ -1,3 +1,5 @@
+> **Note, 16 December 2026.** This is the original plan, written for an earlier hackathon (DoraHacks, CoinMarketCap API). The build shipped on CoinGecko's onchain API for the Long Tail hackathon. The README describes what exists today; treat this file as history.
+
 # Vigil — every new token gets a birth certificate, and we prove our calls
 
 > Every token born on a DEX gets a verdict in its first hour: can the dev mint more, can they pull the liquidity, who holds it, how deep is the pool. Then we keep watching. The public scoreboard shows how many of our calls came true.
