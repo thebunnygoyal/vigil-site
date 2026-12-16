@@ -154,7 +154,7 @@ flowchart LR
   </tr>
   <tr>
     <td><img src="docs/images/live.png" alt="Live view: tags and follow-ups as they land" /></td>
-    <td><img src="docs/images/cmc.png" alt="Built on CoinGecko: every endpoint, what it powers, and live call counts" /></td>
+    <td><img src="docs/images/dashboard.png" alt="Built on CoinGecko: every endpoint, what it powers, and live call counts" /></td>
   </tr>
   <tr>
     <td><b>Live view.</b> New tags, follow-ups and autopsies as they land, with toasts and an unread count.</td>
